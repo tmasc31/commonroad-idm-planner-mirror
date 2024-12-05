@@ -18,6 +18,7 @@ from commonroad_idm_planner.util.visualization import visualize_idm_trajectory
 
 def main(
     scenario_path: Union[Path, str],
+    show_plots: bool = True
 ) -> None:
 
     scenario, planning_problem_set = CommonRoadFileReader(scenario_path).open()
@@ -39,13 +40,14 @@ def main(
 
     trajectory: IDMTrajectory = idm_planner.plan()
 
-    visualize_idm_trajectory(
-        scenario=scenario,
-        planning_problem=planning_problem,
-        reference_path=reference_path,
-        idm_trajectory=trajectory,
-        idm_config=config,
-    )
+    if show_plots:
+        visualize_idm_trajectory(
+            scenario=scenario,
+            planning_problem=planning_problem,
+            reference_path=reference_path,
+            idm_trajectory=trajectory,
+            idm_config=config,
+        )
 
 
 
