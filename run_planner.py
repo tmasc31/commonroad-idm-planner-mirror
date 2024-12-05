@@ -56,7 +56,7 @@ def main(
 
 
 if __name__ == "__main__":
-    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/DEU_Test-1_1_T-1.xml"
+    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/C-USA_US101-31_1_T-1.xml"
     main(scenario_path=scenario_path)
 
 

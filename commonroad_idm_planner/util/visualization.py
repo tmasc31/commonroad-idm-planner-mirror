@@ -90,7 +90,7 @@ def visualize_idm_trajectory(
 
         # draw scenario and renderer
         renderer.render()
-
+        plt.title(f"Time step = {step}")
         plt.show()
 
 

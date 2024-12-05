@@ -42,23 +42,27 @@ def get_closest_obstacle_front_on_reference_path(
 
     if len(scenario.dynamic_obstacles) > 0:
         kdtree = KDTree(reference_path)
-        _, idx_current = kdtree.query(current_position)
+        _, idx_ego = kdtree.query(current_position)
 
-        front_path: np.ndarray = reference_path[idx_current:, :]
+        front_path: np.ndarray = reference_path[idx_ego:, :]
         shapely_polyline: LineString = LineString(front_path)
 
+        # TODO: Bugfix: Take shortest distance
         # TODO: consider actual distances, shapes
         for obstacle in scenario.dynamic_obstacles:
             for idx in range(time_step_start, min(time_idx, time_step_end, obstacle.prediction.final_time_step) + 1):
+                _, idx_obst = kdtree.query(obstacle.occupancy_at_time(time_step=idx).shape.center)
+                distance_current = path_length_per_point[idx_obst] - path_length_per_point[idx_ego]
                 if (
                         obstacle.occupancy_at_time(time_step=idx).shape.shapely_object.intersects(shapely_polyline)
-                        and idx < time_idx
+                        and distance_current < distance
+                        and distance_current >= 0
                 ):
                     time_idx = idx
                     exists = True
                     dyn_id = obstacle.obstacle_id
-                    _, idx_new = kdtree.query(obstacle.occupancy_at_time(time_step=idx).shape.center)
-                    distance = path_length_per_point[idx_new] - path_length_per_point[idx_current]
+                    _, idx_obst = kdtree.query(obstacle.occupancy_at_time(time_step=idx).shape.center)
+                    distance = distance_current
                     break
 
     return ClosestObstacleInfo(

@@ -92,6 +92,7 @@ class IDMPlanner(BasePlanner):
                 f"Dynamic Obstacle {dyn_obstacle_id} does not have trajectory at step {current_time_step}. "
                 f"Computing free road velocity instead"
             )
+            self._compute_free_road_velocity_for_one_time_step()
 
         else:
             do_position: np.ndarray = do_state.position
