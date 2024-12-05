@@ -17,6 +17,7 @@ class IDMState:
     position: np.ndarray
     velocity: float
     acceleration: float
+    orientation: float
     time_step: int
     sanity: bool = False
 
@@ -33,7 +34,7 @@ class IDMState:
             position=self.position,
             velocity=self.velocity,
             acceleration=self.acceleration,
-            orientation=0,
+            orientation=self.orientation,
             yaw_rate=0,
             slip_angle=0,
             time_step=self.time_step
@@ -45,7 +46,7 @@ class IDMState:
             position=self.position,
             velocity=self.velocity,
             acceleration=self.acceleration,
-            orientation=0,
+            orientation=self.orientation,
             yaw_rate=0,
             slip_angle=0,
             time_step=self.time_step
@@ -109,6 +110,7 @@ class IDMTrajectory:
             position=planning_problem.initial_state.position,
             velocity=planning_problem.initial_state.velocity,
             acceleration=planning_problem.initial_state.acceleration,
+            orientation=planning_problem.initial_state.orientation,
             time_step=planning_problem.initial_state.time_step
         )
         self._state_dict[idm_state.time_step] = idm_state

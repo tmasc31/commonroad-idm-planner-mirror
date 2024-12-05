@@ -144,6 +144,7 @@ class IDMPlanner(BasePlanner):
             position=self._reference_path.reference_path[arc_idx_new],
             velocity=v_alpha_current,
             acceleration=v_alpha_dot,
+            orientation=self._reference_path.path_orientation[arc_idx_new],
             time_step=self._trajectory.final_state.time_step + 1,
         )
 
@@ -198,6 +199,7 @@ class IDMPlanner(BasePlanner):
             position=self._reference_path.reference_path[arc_idx_new],
             velocity=v_alpha_current,
             acceleration=v_alpha_dot,
+            orientation=self._reference_path.path_orientation[arc_idx_new],
             time_step=self._trajectory.final_state.time_step + 1,
         )
 
