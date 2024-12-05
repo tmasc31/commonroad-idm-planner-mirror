@@ -53,6 +53,7 @@ def visualize_idm_trajectory(
 
         renderer = MPRenderer(plot_limits=plot_limits, figsize=(size_x, size_x / ratio_x_y))
         renderer.draw_params.dynamic_obstacle.draw_icon = True
+        renderer.draw_params.dynamic_obstacle.show_label = True
         renderer.draw_params.time_begin = step
 
         scenario.draw(renderer)
@@ -77,6 +78,7 @@ def visualize_idm_trajectory(
         draw_params = copy.copy(renderer.draw_params)
         draw_params.dynamic_obstacle.draw_icon = True
         draw_params.dynamic_obstacle.trajectory.draw_trajectory = False
+        draw_params.dynamic_obstacle.show_label = False
         draw_params.planning_problem.initial_state.state.draw_arrow = False
         draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.facecolor = '#E37222'
         draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.edgecolor = "#9C4100"
