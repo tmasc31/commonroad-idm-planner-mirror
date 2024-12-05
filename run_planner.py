@@ -13,6 +13,7 @@ from typing import Union
 
 from commonroad_idm_planner.idm_planner import IDMPlanner
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
+from commonroad_idm_planner.util.visualization import visualize_idm_trajectory
 
 
 def main(
@@ -38,7 +39,13 @@ def main(
 
     trajectory: IDMTrajectory = idm_planner.plan()
 
-    x = 3
+    visualize_idm_trajectory(
+        scenario=scenario,
+        planning_problem=planning_problem,
+        reference_path=reference_path,
+        idm_trajectory=trajectory,
+        idm_config=config,
+    )
 
 
 
@@ -47,7 +54,7 @@ def main(
 
 
 if __name__ == "__main__":
-    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/ZAM_Tutorial_Urban-3_2.xml"
+    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/DEU_Test-1_1_T-1.xml"
     main(scenario_path=scenario_path)
 
 

@@ -24,7 +24,7 @@ class IDMConfigFactory:
     @staticmethod
     def generate_default_config() -> IDMConfig:
         return IDMConfig(
-            v_desired=15,
+            v_desired=30,
             safe_time_headway=1.6,
             maximum_acceleration=0.73,
             desired_deceleration=1.67,

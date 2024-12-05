@@ -1,0 +1,128 @@
+from commonroad_route_planner.reference_path import ReferencePath
+from matplotlib import pyplot as plt
+
+
+from commonroad.planning.planning_problem import PlanningProblem
+from commonroad.scenario.scenario import Scenario
+
+from commonroad_idm_planner.configuration.planner_config import IDMConfig
+from commonroad_idm_planner.idm_trajectory import IDMTrajectory
+
+
+import copy
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.colors import rgb2hex, Normalize
+from matplotlib import cm
+from mpl_toolkits.axes_grid1 import make_axes_locatable
+
+# commonroad
+from commonroad.geometry.shape import Circle
+from commonroad.visualization.mp_renderer import MPRenderer
+from commonroad.scenario.scenario import Scenario
+
+# typing
+from typing import List, Tuple
+
+
+
+def visualize_idm_trajectory(
+    scenario: Scenario,
+    planning_problem: PlanningProblem,
+    reference_path: ReferencePath,
+    idm_trajectory: IDMTrajectory,
+    idm_config: IDMConfig,
+    size_x: float = 10.0,
+
+
+):
+    for step in idm_trajectory.steps:
+
+        if(not step % 5 == 0):
+            continue
+
+        plt.cla()
+        _ = plt.figure(figsize=(20, 10))
+
+        # get plot limits from reference path
+        plot_limits: List[float] = obtain_plot_limits_from_reference_path(
+            reference_path.reference_path, margin=20
+        )
+        ratio_x_y = (plot_limits[1] - plot_limits[0]) / (plot_limits[3] - plot_limits[2])
+
+        renderer = MPRenderer(plot_limits=plot_limits, figsize=(size_x, size_x / ratio_x_y))
+        renderer.draw_params.dynamic_obstacle.draw_icon = True
+        renderer.draw_params.time_begin = step
+
+        scenario.draw(renderer)
+
+        scenario.lanelet_network.draw(renderer)
+        planning_problem.draw(renderer)
+
+
+        for idx in range(reference_path.reference_path.shape[0]):
+            draw_route_state(
+                renderer,
+                reference_point=reference_path.reference_path[idx],
+            )
+
+
+        ego_vehicle = idm_trajectory.to_cr_dynamic_obstacle(
+            vehicle_width=idm_config.vehicle_width,
+            vehicle_length=idm_config.vehicle_length,
+            vehicle_id=30000
+        )
+
+        draw_params = copy.copy(renderer.draw_params)
+        draw_params.dynamic_obstacle.draw_icon = True
+        draw_params.dynamic_obstacle.trajectory.draw_trajectory = False
+        draw_params.planning_problem.initial_state.state.draw_arrow = False
+        draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.facecolor = '#E37222'
+        draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.edgecolor = "#9C4100"
+        draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.zorder = 50
+        draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.opacity = 1
+        draw_params.time_begin = step
+
+        ego_vehicle.draw(renderer, draw_params=draw_params)
+
+        # draw scenario and renderer
+        renderer.render()
+
+        plt.show()
+
+
+
+
+
+
+
+def draw_route_state(
+    renderer: MPRenderer,
+    reference_point: np.ndarray,
+    point_radius: float = 0.1,
+) -> None:
+    draw_params = copy.copy(renderer.draw_params)
+    occ_pos = Circle(radius=point_radius, center=reference_point)
+    occ_pos.draw(renderer, draw_params=draw_params)
+
+
+
+
+def obtain_plot_limits_from_reference_path(
+    reference_path: np.ndarray, margin: float = 10.0
+) -> List[int]:
+    """
+    Obtrains plot limits from reference path
+    :param reference_path: reference path (2,) np.ndarray
+    :return: list [xmin, xmax, ymin, xmax] of plot limits
+    """
+    x_min = min(reference_path[:, 0])
+    x_max = max(reference_path[:, 0])
+    y_min = min(reference_path[:, 1])
+    y_max = max(reference_path[:, 1])
+
+    plot_limits = [x_min - margin, x_max + margin, y_min - margin, y_max + margin]
+    return plot_limits
+
+

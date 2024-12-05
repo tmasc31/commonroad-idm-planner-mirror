@@ -3,10 +3,14 @@ import warnings
 
 import numpy as np
 
-from typing import Dict, Optional, Union
+from typing import Dict, Optional, Union, List
 
 from commonroad.planning.planning_problem import PlanningProblem
-
+from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
+from commonroad.scenario.state import CustomState, InitialState
+from commonroad.scenario.trajectory import Trajectory
+from commonroad.scenario.obstacle import TrajectoryPrediction
+from commonroad.geometry.shape import Rectangle
 
 @dataclass
 class IDMState:
@@ -21,6 +25,31 @@ class IDMState:
 
     def sanity_check(self) -> bool:
         return True if self.time_step >= 0 else False
+
+
+    def to_cr_custom_state(self) -> CustomState:
+        # TODO: set orientation
+        return CustomState(
+            position=self.position,
+            velocity=self.velocity,
+            acceleration=self.acceleration,
+            orientation=0,
+            yaw_rate=0,
+            slip_angle=0,
+            time_step=self.time_step
+        )
+
+    def to_cr_initial_state(self) -> InitialState:
+        # TODO: set orientation
+        return InitialState(
+            position=self.position,
+            velocity=self.velocity,
+            acceleration=self.acceleration,
+            orientation=0,
+            yaw_rate=0,
+            slip_angle=0,
+            time_step=self.time_step
+        )
 
 
 
@@ -64,6 +93,10 @@ class IDMTrajectory:
     def current_state(self) -> Union[IDMState, None]:
         return self._state_dict[max(self._state_dict.keys())] if self._state_dict else None
 
+    @property
+    def steps(self) -> Union[List[int], None]:
+        return self._state_dict.keys() if self._state_dict else None
+
     def add_initial_state_from_planning_problem(
             self,
             planning_problem: PlanningProblem
@@ -95,5 +128,36 @@ class IDMTrajectory:
             self._state_dict[idm_state.time_step] = idm_state
             self._state_dict = dict(sorted(self._state_dict.items()))
 
+
+    def to_cr_dynamic_obstacle(
+            self,
+            vehicle_width: float,
+            vehicle_length: float,
+            vehicle_id: int
+    ) -> DynamicObstacle:
+
+        if not self._state_dict:
+            raise ValueError(f"State dict is none")
+
+        else:
+            # convert to CR obstacle
+            initial_state: InitialState = self.initial_state.to_cr_initial_state()
+            state_list: List[CustomState] = [state.to_cr_custom_state() for state in self._state_dict.values()]
+
+            cr_trajectory = Trajectory(state_list[0].time_step, state_list)
+            shape = Rectangle(width=vehicle_width, length=vehicle_length)
+
+            trajectory_prediction = TrajectoryPrediction(
+                trajectory=cr_trajectory,
+                shape=shape
+            )
+            # obstacle generation
+            return DynamicObstacle(
+                obstacle_id=30000 + vehicle_id,
+                obstacle_type=ObstacleType.CAR,
+                obstacle_shape=shape,
+                initial_state=initial_state,
+                prediction=trajectory_prediction,
+            )
 
 
