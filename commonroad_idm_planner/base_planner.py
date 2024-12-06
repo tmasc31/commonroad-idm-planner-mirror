@@ -8,7 +8,7 @@ from commonroad_route_planner.reference_path import ReferencePath
 # own code
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
-from commonroad_idm_planner.util.planning import sanity_check_planning_problem
+from commonroad_idm_planner.util.pp_util import sanity_check_planning_problem
 
 
 class BasePlanner(ABC):

@@ -14,7 +14,7 @@ from typing import Union
 
 from commonroad_idm_planner.idm_planner import IDMPlanner
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
-from commonroad_idm_planner.util.planning import PlanningProblemFactory
+from commonroad_idm_planner.util.pp_util import PlanningProblemFactory
 from commonroad_idm_planner.util.visualization.visualize_scenario import visualize_idm_trajectory, make_gif
 from commonroad_idm_planner.util.visualization.visualize_physics import visualize_physics
 
@@ -68,10 +68,11 @@ def main(
         if idm_planner.is_goal_reached == True:
             idm_planner.logger.info(
                 f"Goal is reached:  \n"
-                f"  {idm_planner.goal_state}"
+                f"  planner goal state: {idm_planner.goal_state} \n"
             )
+            # prune scenario trajectory so last state is goal state
+            idm_planner.prune_scenario_trajectory()
             break
-
 
 
     if show_plots:
@@ -104,11 +105,6 @@ def main(
             save_img=save_img,
             save_path=save_path_physics
         )
-
-
-
-
-
 
 
 if __name__ == "__main__":

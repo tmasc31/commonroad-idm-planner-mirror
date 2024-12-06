@@ -152,7 +152,7 @@ def make_gif(
     cnt = 0
     while len(imgs) != num_imgs and cnt < 50:
         imgs = sorted(
-            [el for el in os.listdir(path_to_img_dir) if os.path.isfile(os.path.join(path_to_img_dir, el))],
+            [el for el in os.listdir(path_to_img_dir) if ".png" in el],
             key=lambda x: int(x.split('.')[0].split("_")[-1])
         )
         time.sleep(0.2)

@@ -143,6 +143,32 @@ class IDMTrajectory:
             self._state_dict = dict(sorted(self._state_dict.items()))
 
 
+    def remove_idm_state(
+            self,
+            idm_state: IDMState
+    ) -> None:
+        """
+        Remove an idm state
+        :param idm_state: idm state
+        """
+        if idm_state.time_step not in self._state_dict.keys():
+            warnings.warn(f"time step {idm_state.time_step} not in trajectory")
+        else:
+            self._state_dict.pop(idm_state.time_step)
+            self._state_dict = dict(sorted(self._state_dict.items()))
+
+    def remove_all_states_later_than_state(
+            self,
+            idm_state: IDMState
+    ) -> None:
+        """
+        Remove all states later than given state
+        :param idm_state: last state that should be kept
+        """
+        states = [s for t, s in self._state_dict.items() if t > idm_state.time_step]
+        for state in states:
+            self.remove_idm_state(state)
+
     def to_cr_dynamic_obstacle(
             self,
             vehicle_width: float,

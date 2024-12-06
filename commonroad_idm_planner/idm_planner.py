@@ -3,7 +3,10 @@ from typing import Union, Tuple
 import logging
 
 import numpy as np
+from commonroad.scenario.lanelet import Lanelet
 from commonroad.scenario.state import CustomState
+from commonroad.common.util import Interval
+from fontTools.ttLib.tables.E_B_D_T_ import ebdt_bitmap_format_6
 from numpy.core.fromnumeric import argmin
 from scipy.spatial.kdtree import KDTree
 
@@ -19,7 +22,8 @@ from commonroad_idm_planner.base_planner import BasePlanner
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory, IDMState
 from commonroad_idm_planner.util.closest_obstacle import get_closest_obstacle_front_on_reference_path, ClosestObstacleInfo
-from commonroad_idm_planner.util.planning import sanity_check_planning_problem
+from commonroad_idm_planner.util.goal_util import get_goal_idx
+from commonroad_idm_planner.util.pp_util import sanity_check_planning_problem
 
 
 class IDMPlanner(BasePlanner):
@@ -63,9 +67,14 @@ class IDMPlanner(BasePlanner):
             planning_problem=self._planning_problem
         )
 
+        # velocity profile
+        self._velocity_profile: np.ndarray = None
+        #self._calc_velocity_profile()
+
         # goal information
         self._is_goal_reached: bool = False
         self._goal_state: IDMState = None
+
 
     @property
     def trajectory_over_scenario(self) -> IDMTrajectory:
@@ -88,6 +97,10 @@ class IDMPlanner(BasePlanner):
         """
         return self._goal_state
 
+    @property
+    def current_state(self) -> IDMState:
+        return self._trajectory_over_scenario.final_state
+
     def plan(self) -> IDMTrajectory:
         """
         Plans for time horizon specified in config
@@ -104,13 +117,13 @@ class IDMPlanner(BasePlanner):
 
         # lane following
         if closest_obstacle_info.exist:
-            self._logger.info(f"follow mode to obstacle id={closest_obstacle_info.obstacle_id}")
+            self._logger.debug(f"follow mode to obstacle id={closest_obstacle_info.obstacle_id}")
             for idx in range(self._config.planning_horizon + 1):
                 self._compute_follow_mode_for_one_time_step(
                     dyn_obstacle_id=closest_obstacle_info.obstacle_id
                 )
         else:
-            self._logger.info(f"free road mode")
+            self._logger.debug(f"free road mode")
             for idx in range(self._config.planning_horizon + 1):
                 self._compute_free_road_velocity_for_one_time_step()
 
@@ -147,6 +160,8 @@ class IDMPlanner(BasePlanner):
         self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(
             planning_problem=self._planning_problem
         )
+        self._velocity_profile: np.ndarray = None
+        #self._calc_velocity_profile()
         self._is_goal_reached = False
         self._goal_state = None
 
@@ -166,6 +181,15 @@ class IDMPlanner(BasePlanner):
         self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(planning_problem=self.planning_problem)
         self._is_goal_reached = False
 
+
+    def prune_scenario_trajectory(self) -> None:
+        """
+        If goal is reached, prune trajectory so goal state is last state
+        """
+        if(self._is_goal_reached):
+            self._trajectory_over_scenario.remove_all_states_later_than_state(self._goal_state)
+        else:
+            self._logger.debug(f"cannot prune scenario trajectory since goal is not reached")
 
     def _compute_follow_mode_for_one_time_step(
             self,
@@ -194,19 +218,23 @@ class IDMPlanner(BasePlanner):
         do_state = dyn_obs.state_at_time(current_time_step)
 
         if do_state is None:
-            self._logger.info(
+            self._logger.debug(
                 f"Dynamic Obstacle {dyn_obstacle_id} does not have a trajectory at step {current_time_step}. "
                 f"Switching to free road velocity mode"
             )
             self._compute_free_road_velocity_for_one_time_step()
 
         else:
+            # TODO: add velocity profile
+
+            # dynamic obstacle
             do_position: np.ndarray = do_state.position
             _, do_idx = kd_tree.query(do_position)
             relative_orientation = self._reference_path.path_orientation[do_idx] - do_state.orientation
             x_alpha_minus_1: float = self._reference_path.path_length_per_point[do_idx]
             v_alpha_minus_1: float = do_state.velocity * math.cos(relative_orientation)
             l_alpha_minus_1: float = dyn_obs.obstacle_shape.length
+
 
 
             v_alpha: float = self._trajectory_one_planning_cycle.current_state.velocity
@@ -284,7 +312,14 @@ class IDMPlanner(BasePlanner):
         :param sampling_time: length of sampling time step
         """
 
+        kd_tree: KDTree = KDTree(self._reference_path.reference_path)
+        _, idx = kd_tree.query(self._trajectory_one_planning_cycle.current_state.position)
+        x_last = self._reference_path.path_length_per_point[idx]
+        v_last = self._trajectory_one_planning_cycle.current_state.velocity
+        #v_profile = float(self._velocity_profile[idx])
+
         v_alpha: float = self._trajectory_one_planning_cycle.current_state.velocity
+
         v_0: float = self._config.v_desired
         a: float = self._config.maximum_acceleration
         delta: float = self._config.acceleration_exponent
@@ -293,10 +328,7 @@ class IDMPlanner(BasePlanner):
         x_alpha_current = self._trajectory_one_planning_cycle.current_state.position
         v_alpha_current = self._trajectory_one_planning_cycle.current_state.velocity
 
-        kd_tree: KDTree = KDTree(self._reference_path.reference_path)
-        _, idx = kd_tree.query(self._trajectory_one_planning_cycle.current_state.position)
-        x_last = self._reference_path.path_length_per_point[idx]
-        v_last = self._trajectory_one_planning_cycle.current_state.velocity
+
 
         x_alpha_dot = v_alpha
         v_alpha_dot = a * (1-(v_alpha/v_0)**delta)
@@ -307,6 +339,7 @@ class IDMPlanner(BasePlanner):
         for step in range(steps + 1):
             x_alpha_current = x_alpha_dot * sampling_time + x_last
             v_alpha_current = v_alpha_dot * sampling_time + v_last
+
 
             x_alpha_dot = v_alpha
             v_alpha_dot = a * (1 - ((v_alpha / v_0) ** delta))
@@ -340,5 +373,89 @@ class IDMPlanner(BasePlanner):
                 self._goal_state = state
                 break
 
+
+    def _calc_velocity_profile(
+            self,
+    ) -> None:
+        """
+        Calcs default velocity profile so planner has desired velocity at goal.
+        Uses adapted velocity backward propagation from Velenis et al.
+        :return:
+        """
+        # TODO: Move stuff to utils
+
+        self._velocity_profile = np.ones_like(self._reference_path.path_length_per_point) * self._config.v_desired
+
+        # TODO: Only do every x-th point and interpolate to save time
+        for idx in range(self._reference_path.reference_path.shape[0]):
+            point = self._reference_path.reference_path[idx]
+            # legal speed
+            if len(self._scenario.lanelet_network.find_lanelet_by_position([point])[0]) == 0:
+                continue
+            else:
+                pass
+
+            current_lanelet_id = self._scenario.lanelet_network.find_lanelet_by_position(
+                [point]
+            )[0][0]
+            current_lanelet: Lanelet = self._scenario.lanelet_network.find_lanelet_by_id(current_lanelet_id)
+            for ts_id in current_lanelet.traffic_signs:
+                ts = self._scenario.lanelet_network.find_traffic_sign_by_id(ts_id)
+                for ts_el in ts.traffic_sign_elements:
+                    if ts_el.traffic_sign_element_id.name == "MAX_SPEED":
+                        self._velocity_profile[idx] = min(float(ts_el.additional_values[0]), self._velocity_profile[idx])
+                    else:
+                        pass
+
+        # TODO: Currently only positional goals are supported, no time-only goals
+        # check if goal has position
+        positional_goal_exists, idx_goal = get_goal_idx(
+            reference_path=self._reference_path.reference_path,
+            goal_region=self.planning_problem.goal
+        )
+
+        if positional_goal_exists and hasattr(self._planning_problem.goal.state_list[0], "velocity"):
+            # get v goal
+            if isinstance(self._planning_problem.goal.state_list[0].velocity, Interval):
+                # if interval take average
+                v_goal = max(
+                            0.0,
+                            (
+                                (self._planning_problem.goal.state_list[0].velocity.end
+                                + self._planning_problem.goal.state_list[0].velocity.start
+                                ) / 2
+                            )
+                        )
+            else:
+                v_goal = self._planning_problem.goal.state_list[0].velocity
+
+
+            self._velocity_profile[idx_goal] = v_goal
+            a_decel_max: float = self._config.desired_deceleration
+
+            for idx_arc in reversed(range(1, self._reference_path.path_length_per_point[:idx_goal + 1].shape[0])):
+                # s=1/2 a t**2 etc
+                s_current = self._reference_path.path_length_per_point[idx_arc]
+                s_back = self._reference_path.path_length_per_point[idx_arc - 1]
+
+                # absolute value since backward would induce minus otherwise
+                delta_s = abs(s_current - s_back)
+
+                v_current = self._velocity_profile[idx_arc]
+
+                # problem conditioning
+                if 4*v_current**2 - 2*a_decel_max*delta_s <= 0:
+                    v_back = 0
+                else:
+                    v_back = - v_current + math.sqrt(4*v_current**2 - 2*a_decel_max*delta_s)
+
+                if v_back < 0:
+                    v_back = 0
+                else:
+                    pass
+
+                self._velocity_profile[idx_arc] = min(v_back, self._velocity_profile[idx_arc])
+            else:
+                pass
 
 
