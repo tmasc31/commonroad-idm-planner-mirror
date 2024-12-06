@@ -13,7 +13,7 @@ from typing import Union
 
 from commonroad_idm_planner.idm_planner import IDMPlanner
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
-from commonroad_idm_planner.util.replanning import PlanningProblemFactory
+from commonroad_idm_planner.util.planning import PlanningProblemFactory
 from commonroad_idm_planner.util.visualization import visualize_idm_trajectory
 
 
@@ -43,11 +43,11 @@ def main(
 
     trajectory_one_cycle: IDMTrajectory = idm_planner.plan()
 
-    for t in range(6):
+    for replan_cycle_idx in range(6):
         new_pp: PlanningProblem = pp_factory.planning_problem_from_idm_state(
             idm_state=trajectory_one_cycle.final_state,
             goal_region=planning_problem.goal,
-            planning_problem_id=planning_problem.planning_problem_id + 20000
+            planning_problem_id=planning_problem.planning_problem_id + 20000 + replan_cycle_idx
         )
 
         new_rp: ReferencePath = generate_reference_path_from_lanelet_network_and_planning_problem(
@@ -59,6 +59,13 @@ def main(
             planning_problem=new_pp,
             reference_path=new_rp
         )
+
+        if idm_planner.is_goal_reached == True:
+            idm_planner.logger.info(
+                f"Goal is reached:  \n"
+                f"  {idm_planner.goal_state}"
+            )
+            break
 
 
 
@@ -78,7 +85,7 @@ def main(
 
 
 if __name__ == "__main__":
-    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/C-USA_US101-31_1_T-1.xml"
+    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/C-USA_US101-33_1_T-1.xml"
     main(scenario_path=scenario_path)
 
 

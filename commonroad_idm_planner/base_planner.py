@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+import logging
 
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.scenario import Scenario
@@ -7,6 +8,7 @@ from commonroad_route_planner.reference_path import ReferencePath
 # own code
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
+from commonroad_idm_planner.util.planning import sanity_check_planning_problem
 
 
 class BasePlanner(ABC):
@@ -15,11 +17,16 @@ class BasePlanner(ABC):
             self,
             scenario: Scenario,
             planning_problem: PlanningProblem,
-            config: IDMConfig
+            config: IDMConfig,
+            logging_level: int = logging.INFO
     ) -> None:
+        logging.basicConfig(level=logging_level)
+        self._logger = logging.getLogger("cr_idm.base_planner")
         self._scenario = scenario
         self._planning_problem = planning_problem
         self._config = config
+
+        sanity_check_planning_problem(planning_problem=planning_problem)
 
     @property
     def scenario(self) -> Scenario:
@@ -33,6 +40,12 @@ class BasePlanner(ABC):
     def config(self) -> IDMConfig:
         return self._config
 
+    @property
+    def logger(self) -> logging.Logger:
+        """
+        :return: logger
+        """
+        return self._logger
 
     @abstractmethod
     def plan(self) -> IDMTrajectory:

@@ -49,6 +49,15 @@ class IDMState:
             time_step=self.time_step
         )
 
+    def __str__(self):
+        return (
+            f"Goal State: \n "
+            f"  time_step={self.time_step} \n"
+            f"  position={self.position} \n"
+            f"  velocity={self.velocity} \n"
+            f"  acceleration={self.acceleration} \n"
+            )
+
 
 
 class IDMTrajectory:

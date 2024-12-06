@@ -1,5 +1,6 @@
 import math
 from typing import Union, Tuple
+import logging
 
 import numpy as np
 from commonroad.scenario.state import CustomState
@@ -18,6 +19,7 @@ from commonroad_idm_planner.base_planner import BasePlanner
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory, IDMState
 from commonroad_idm_planner.util.closest_obstacle import get_closest_obstacle_front_on_reference_path, ClosestObstacleInfo
+from commonroad_idm_planner.util.planning import sanity_check_planning_problem
 
 
 class IDMPlanner(BasePlanner):
@@ -29,7 +31,8 @@ class IDMPlanner(BasePlanner):
             scenario: Scenario,
             planning_problem: PlanningProblem,
             config: IDMConfig,
-            reference_path: ReferencePath
+            reference_path: ReferencePath,
+            logging_level: int = logging.INFO
     ) -> None:
         """
         Planner with basic Intelligent Driver Model
@@ -45,6 +48,9 @@ class IDMPlanner(BasePlanner):
             config=config
         )
 
+        self._logger = logging.getLogger("cr_idm.imd_planner")
+        self._logger.setLevel(logging_level)
+
         self._reference_path: ReferencePath = reference_path
         self._trajectory_one_planning_cycle: IDMTrajectory = IDMTrajectory()
         self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(
@@ -57,12 +63,30 @@ class IDMPlanner(BasePlanner):
             planning_problem=self._planning_problem
         )
 
+        # goal information
+        self._is_goal_reached: bool = False
+        self._goal_state: IDMState = None
+
     @property
     def trajectory_over_scenario(self) -> IDMTrajectory:
         """
         :return: trajectory over entire scenario, inlcuding multiple replans
         """
         return self._trajectory_over_scenario
+
+    @property
+    def is_goal_reached(self) -> bool:
+        """
+        :return: True if goal is reached
+        """
+        return self._is_goal_reached
+
+    @property
+    def goal_state(self) -> Union[IDMState, None]:
+        """
+        :return: first state that reaches the goal, returns None if not reachedd
+        """
+        return self._goal_state
 
     def plan(self) -> IDMTrajectory:
         """
@@ -80,13 +104,13 @@ class IDMPlanner(BasePlanner):
 
         # lane following
         if closest_obstacle_info.exist:
-            print(f"follow mode to obstacle id={closest_obstacle_info.obstacle_id}")
+            self._logger.info(f"follow mode to obstacle id={closest_obstacle_info.obstacle_id}")
             for idx in range(self._config.planning_horizon + 1):
                 self._compute_follow_mode_for_one_time_step(
                     dyn_obstacle_id=closest_obstacle_info.obstacle_id
                 )
         else:
-            print(f"free road mode")
+            self._logger.info(f"free road mode")
             for idx in range(self._config.planning_horizon + 1):
                 self._compute_free_road_velocity_for_one_time_step()
 
@@ -96,6 +120,9 @@ class IDMPlanner(BasePlanner):
             if state.time_step == self._trajectory_one_planning_cycle.initial_state.time_step:
                 continue
             self._trajectory_over_scenario.add_idm_state(idm_state=state)
+
+        # check if goal has been reached
+        self._check_goal_reached()
 
 
         return self._trajectory_one_planning_cycle
@@ -113,9 +140,15 @@ class IDMPlanner(BasePlanner):
         :return: cr IDM Trajectory for one planning cycle
         """
         self._planning_problem = planning_problem
+        sanity_check_planning_problem(planning_problem=planning_problem)
+
         self._reference_path = reference_path
         self._trajectory_one_planning_cycle = IDMTrajectory()
-        self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(planning_problem=self.planning_problem)
+        self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(
+            planning_problem=self._planning_problem
+        )
+        self._is_goal_reached = False
+        self._goal_state = None
 
         return self.plan()
 
@@ -131,6 +164,7 @@ class IDMPlanner(BasePlanner):
         self._config = config
         self._trajectory_one_planning_cycle = IDMTrajectory()
         self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(planning_problem=self.planning_problem)
+        self._is_goal_reached = False
 
 
     def _compute_follow_mode_for_one_time_step(
@@ -160,7 +194,7 @@ class IDMPlanner(BasePlanner):
         do_state = dyn_obs.state_at_time(current_time_step)
 
         if do_state is None:
-            warnings.warn(
+            self._logger.warning(
                 f"Dynamic Obstacle {dyn_obstacle_id} does not have trajectory at step {current_time_step}. "
                 f"Computing free road velocity instead"
             )
@@ -296,6 +330,15 @@ class IDMPlanner(BasePlanner):
         )
 
 
+    def _check_goal_reached(self) -> None:
+        """
+        Checks if goal is reached
+        """
+        for time_step, state in self._trajectory_one_planning_cycle.state_dict.items():
+            if self._planning_problem.goal.is_reached(state.to_cr_custom_state()):
+                self._is_goal_reached = True
+                self._goal_state = state
+                break
 
 
 
