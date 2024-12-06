@@ -33,7 +33,7 @@ class IDMConfigFactory:
             jam_distance_one=0,
             vehicle_length=5,
             vehicle_width=1.8,
-            planning_horizon=70
+            planning_horizon=10
         )
 
     @staticmethod
