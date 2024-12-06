@@ -194,9 +194,9 @@ class IDMPlanner(BasePlanner):
         do_state = dyn_obs.state_at_time(current_time_step)
 
         if do_state is None:
-            self._logger.warning(
-                f"Dynamic Obstacle {dyn_obstacle_id} does not have trajectory at step {current_time_step}. "
-                f"Computing free road velocity instead"
+            self._logger.info(
+                f"Dynamic Obstacle {dyn_obstacle_id} does not have a trajectory at step {current_time_step}. "
+                f"Switching to free road velocity mode"
             )
             self._compute_free_road_velocity_for_one_time_step()
 

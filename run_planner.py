@@ -14,7 +14,8 @@ from typing import Union
 from commonroad_idm_planner.idm_planner import IDMPlanner
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
 from commonroad_idm_planner.util.planning import PlanningProblemFactory
-from commonroad_idm_planner.util.visualization import visualize_idm_trajectory
+from commonroad_idm_planner.util.visualization.visualize_scenario import visualize_idm_trajectory
+from commonroad_idm_planner.util.visualization.visualize_physics import visualize_physics
 
 
 def main(
@@ -78,6 +79,11 @@ def main(
             idm_config=config,
         )
 
+        visualize_physics(
+            idm_trajectory=idm_planner.trajectory_over_scenario,
+            idm_config=config
+        )
+
 
 
 
@@ -85,7 +91,7 @@ def main(
 
 
 if __name__ == "__main__":
-    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/C-USA_US101-33_1_T-1.xml"
+    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/C-USA_US101-31_1_T-1.xml"
     main(scenario_path=scenario_path)
 
 

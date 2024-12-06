@@ -25,14 +25,14 @@ def sanity_check_planning_problem(
     sane: bool = True
 
     if not hasattr(planning_problem.goal.state_list[0], "position"):
-        logger.warning(f"planning problem {planning_problem.planning_problem_id} does not have a goal position")
+        logger.debug(f"planning problem {planning_problem.planning_problem_id} does not have a goal position")
         sane = False
     else:
         pass
 
     if isinstance(planning_problem.goal.state_list[0].time_step, Interval):
         if planning_problem.goal.state_list[0].time_step.length < time_threshold:
-            logger.warning(
+            logger.debug(
                 f"planning problem {planning_problem.planning_problem_id} "
                 f"has small goal time interval of {planning_problem.goal.state_list[0].time_step.length}"
             )

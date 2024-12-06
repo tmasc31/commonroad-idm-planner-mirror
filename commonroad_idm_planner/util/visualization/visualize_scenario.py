@@ -34,16 +34,13 @@ def visualize_idm_trajectory(
     idm_trajectory: IDMTrajectory,
     idm_config: IDMConfig,
     size_x: float = 10.0,
-
-
-):
+) -> None:
     for step in idm_trajectory.steps:
 
         if(not step % 5 == 0):
             continue
 
         plt.cla()
-        _ = plt.figure(figsize=(20, 10))
 
         # get plot limits from reference path
         plot_limits: List[float] = obtain_plot_limits_from_reference_path(
