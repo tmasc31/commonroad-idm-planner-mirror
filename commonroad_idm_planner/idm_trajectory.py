@@ -27,9 +27,7 @@ class IDMState:
     def sanity_check(self) -> bool:
         return True if self.time_step >= 0 else False
 
-
     def to_cr_custom_state(self) -> CustomState:
-        # TODO: set orientation
         return CustomState(
             position=self.position,
             velocity=self.velocity,
@@ -41,7 +39,6 @@ class IDMState:
         )
 
     def to_cr_initial_state(self) -> InitialState:
-        # TODO: set orientation
         return InitialState(
             position=self.position,
             velocity=self.velocity,
@@ -55,27 +52,34 @@ class IDMState:
 
 
 class IDMTrajectory:
-    def __init__(
-            self
-    ) -> None:
+    """
+    IDM Trajectory
+    """
+    def __init__(self) -> None:
+        """
+        IDM Trajectory
+        """
         self._state_dict: Dict[int, IDMState] = {}
 
     @property
     def initial_state(self) -> Union[IDMState, None]:
         """
-        :return:
+        :return: initial state of idm trajectory
         """
         return self._state_dict[min(self._state_dict.keys())] if self._state_dict else None
 
     @property
     def final_state(self) -> Union[IDMState, None]:
         """
-        :return:
+        :return: final state of idm trajectory
         """
         return self._state_dict[max(self._state_dict.keys())] if self._state_dict else None
 
     @property
     def num_time_steps(self) -> int:
+        """
+        :return: number of time steps in idm trajectory
+        """
         return len(self._state_dict.keys())
 
     @property
@@ -121,8 +125,7 @@ class IDMTrajectory:
     ) -> None:
         """
         add idm state
-        :param idm_state:
-        :return:
+        :param idm_state: idm state
         """
         if idm_state.time_step in self._state_dict.keys():
             raise KeyError(f"state dict already contains an entry for time step {idm_state.time_step}")
@@ -137,9 +140,16 @@ class IDMTrajectory:
             vehicle_length: float,
             vehicle_id: int
     ) -> DynamicObstacle:
+        """
+        Converts trajectory cr dynamic obstacle for plotting
+        :param vehicle_width: vehicle width
+        :param vehicle_length: vehicle length
+        :param vehicle_id: vehicle id
+        :return: cr dynamic obstacle
+        """
 
         if not self._state_dict:
-            raise ValueError(f"State dict is none")
+            raise ValueError(f"State dict is empty")
 
         else:
             # convert to CR obstacle

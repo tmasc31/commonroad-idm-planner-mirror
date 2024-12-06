@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.scenario import Scenario
+from commonroad_route_planner.reference_path import ReferencePath
 
 # own code
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
@@ -33,29 +34,21 @@ class BasePlanner(ABC):
         return self._config
 
 
-    """
+    @abstractmethod
+    def plan(self) -> IDMTrajectory:
+        pass
+
+    @abstractmethod
+    def re_plan(
+            self,
+            planning_problem: PlanningProblem,
+            reference_path: ReferencePath
+    ) -> IDMTrajectory:
+        pass
+
     @abstractmethod
     def update_config(
             self,
             config: IDMConfig,
     ) -> None:
         pass
-
-    @abstractmethod
-    def update_planning_problem(
-            self,
-            planning_problem: PlanningProblem,
-    ) -> None:
-        pass
-
-    @abstractmethod
-    def update_scenario(
-            self,
-            scenario: Scenario,
-    ) -> None:
-        pass
-
-    @abstractmethod
-    def plan(self) -> IDMTrajectory:
-        pass
-    """
