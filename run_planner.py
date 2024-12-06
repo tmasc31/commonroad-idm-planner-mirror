@@ -112,15 +112,20 @@ def main(
 
 
 if __name__ == "__main__":
-    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/ZAM_Tjunction-1_171_T-1.xml"
-    save_dir = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/output"
-    save_gif: bool = True
-    main(
-        scenario_path=scenario_path,
-        save_img=True,
-        save_dir=save_dir,
-        save_gif=save_gif
-    )
+
+    dir_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios"
+    filenames = os.listdir(dir_path)
+
+    for file_name in filenames:
+        scenario_path = os.path.join(dir_path, file_name)
+        save_dir = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/output"
+        save_gif: bool = True
+        main(
+            scenario_path=scenario_path,
+            save_img=True,
+            save_dir=save_dir,
+            save_gif=save_gif
+        )
 
 
 
