@@ -12,6 +12,7 @@ class TestFreeRoad(unittest.TestCase):
         path_scenario = Path(__file__).parents[1] / "scenarios" / "DEU_Test-1_1_T-1_ohne_dyn.xml"
         main(
             scenario_path=path_scenario,
-            show_plots=False
+            show_plots=False,
+            save_img=False
         )
 

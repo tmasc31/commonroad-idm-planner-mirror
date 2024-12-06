@@ -1,5 +1,7 @@
 from commonroad_route_planner.reference_path import ReferencePath
 from matplotlib import pyplot as plt
+from pathlib import Path
+import os
 
 
 from commonroad.planning.planning_problem import PlanningProblem
@@ -24,8 +26,7 @@ from commonroad.visualization.mp_renderer import MPRenderer
 from commonroad.scenario.scenario import Scenario
 
 # typing
-from typing import List, Tuple
-
+from typing import List, Tuple, Union
 
 
 def visualize_physics(
@@ -33,30 +34,42 @@ def visualize_physics(
     idm_config: IDMConfig,
     threshold_plot_v_max: float = 3.0,
     threshold_plot_acc_max: float = 0.5,
-    threshold_plot_decel_max: float = 0.5
+    threshold_plot_decel_max: float = 0.5,
+    save_img: bool = False,
+    save_path: Union[str, Path] = None,
 ) -> None:
 
     visualize_velocity_over_time(
         idm_trajectory=idm_trajectory,
         idm_config=idm_config,
-        threshold_plot_v_max=threshold_plot_v_max
+        threshold_plot_v_max=threshold_plot_v_max,
+        save_img=save_img,
+        save_path=save_path
     )
 
     visualize_acceleration_over_time(
         idm_trajectory=idm_trajectory,
         idm_config=idm_config,
         threshold_plot_accel_max=threshold_plot_acc_max,
-        threshold_plot_decel_max=threshold_plot_decel_max
+        threshold_plot_decel_max=threshold_plot_decel_max,
+        save_img=save_img,
+        save_path=save_path
     )
 
-    visualize_jerk_over_time(idm_trajectory=idm_trajectory)
+    visualize_jerk_over_time(
+        idm_trajectory=idm_trajectory,
+        save_img=save_img,
+        save_path=save_path
+    )
 
 
 
 def visualize_velocity_over_time(
         idm_trajectory: IDMTrajectory,
         idm_config: IDMConfig,
-        threshold_plot_v_max: float = 3.0
+        threshold_plot_v_max: float = 3.0,
+        save_img: bool = False,
+        save_path: Union[str, Path] = None
 ) -> None:
 
     time_steps: List[int] = [step for step, state in idm_trajectory.state_dict.items()]
@@ -74,14 +87,25 @@ def visualize_velocity_over_time(
     plt.ylabel("Long. velocity [m/s]")
     plt.title("Longitudinal velocity over time")
     plt.legend()
-    plt.show()
+
+    if save_img:
+        save_dir: str = os.path.join(save_path)
+        os.makedirs(
+            save_dir, exist_ok=True
+        )
+        save_filename: str = os.path.join(save_dir, "vel_long.png")
+        plt.savefig(save_filename, format="png")
+    else:
+        plt.show()
 
 
 def visualize_acceleration_over_time(
         idm_trajectory: IDMTrajectory,
         idm_config: IDMConfig,
         threshold_plot_accel_max: float = 0.5,
-        threshold_plot_decel_max: float = 0.5
+        threshold_plot_decel_max: float = 0.5,
+        save_img: bool = False,
+        save_path: Union[str, Path] = None
 ) -> None:
 
     time_steps: List[int] = [step for step, state in idm_trajectory.state_dict.items()]
@@ -104,11 +128,22 @@ def visualize_acceleration_over_time(
     plt.ylabel("Long. acceleration [m/s^2]")
     plt.title("Longitudinal acceleration over time")
     plt.legend()
-    plt.show()
+
+    if save_img:
+        save_dir: str = os.path.join(save_path)
+        os.makedirs(
+            save_dir, exist_ok=True
+        )
+        save_filename: str = os.path.join(save_dir, "accel_long.png")
+        plt.savefig(save_filename, format="png")
+    else:
+        plt.show()
 
 
 def visualize_jerk_over_time(
         idm_trajectory: IDMTrajectory,
+        save_img: bool = False,
+        save_path: Union[str, Path] = None
 ) -> None:
 
     time_steps: List[int] = [step for step, state in idm_trajectory.state_dict.items()]
@@ -135,7 +170,16 @@ def visualize_jerk_over_time(
     plt.ylabel("Long. jerk [m/s^3]")
     plt.title("Longitudinal jerk over time")
     plt.legend()
-    plt.show()
+
+    if save_img:
+        save_dir: str = os.path.join(save_path)
+        os.makedirs(
+            save_dir, exist_ok=True
+        )
+        save_filename: str = os.path.join(save_dir, "jerk_long.png")
+        plt.savefig(save_filename, format="png")
+    else:
+        plt.show()
 
 
 

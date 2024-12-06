@@ -1,3 +1,4 @@
+import os.path
 from pathlib import Path
 
 from commonroad.common.file_reader import CommonRoadFileReader
@@ -14,13 +15,16 @@ from typing import Union
 from commonroad_idm_planner.idm_planner import IDMPlanner
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
 from commonroad_idm_planner.util.planning import PlanningProblemFactory
-from commonroad_idm_planner.util.visualization.visualize_scenario import visualize_idm_trajectory
+from commonroad_idm_planner.util.visualization.visualize_scenario import visualize_idm_trajectory, make_gif
 from commonroad_idm_planner.util.visualization.visualize_physics import visualize_physics
 
 
 def main(
     scenario_path: Union[Path, str],
-    show_plots: bool = True
+    show_plots: bool = True,
+    save_img: bool = False,
+    save_dir: Union[str, Path] = None,
+    save_gif: bool = False
 ) -> None:
 
     pp_factory: PlanningProblemFactory = PlanningProblemFactory()
@@ -71,17 +75,34 @@ def main(
 
 
     if show_plots:
+        print(f"generating images")
+        save_path = os.path.join(save_dir, str(scenario.scenario_id))
+        save_path_physics = os.path.join(save_dir, str(scenario.scenario_id), "physics")
+
+
         visualize_idm_trajectory(
             scenario=scenario,
             planning_problem=planning_problem,
             reference_path=reference_path,
             idm_trajectory=idm_planner.trajectory_over_scenario,
             idm_config=config,
+            save_img=save_img,
+            save_path=save_path
         )
+
+
+        if save_img and save_gif:
+            make_gif(
+                path_to_img_dir=save_path,
+                scenario_name=str(scenario.scenario_id),
+                num_imgs=idm_planner.trajectory_over_scenario.num_time_steps
+            )
 
         visualize_physics(
             idm_trajectory=idm_planner.trajectory_over_scenario,
-            idm_config=config
+            idm_config=config,
+            save_img=save_img,
+            save_path=save_path_physics
         )
 
 
@@ -91,8 +112,15 @@ def main(
 
 
 if __name__ == "__main__":
-    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/C-USA_US101-31_1_T-1.xml"
-    main(scenario_path=scenario_path)
+    scenario_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios/ZAM_Tjunction-1_171_T-1.xml"
+    save_dir = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/output"
+    save_gif: bool = True
+    main(
+        scenario_path=scenario_path,
+        save_img=True,
+        save_dir=save_dir,
+        save_gif=save_gif
+    )
 
 
 

@@ -17,12 +17,15 @@ class TestMain(unittest.TestCase):
             with self.subTest(msg=f"Testing scenario: {filename} with minmum curvature fapi", filename=filename):
                 path_file = path_scenarios / filename
                 main(
-                    scenario_path=path_file, show_plots=False
+                    scenario_path=path_file,
+                    show_plots=False,
+                    save_img=False
                 )
 
 
     def test_visualization(self):
         path_scenario = Path(__file__).parents[1] / "scenarios" / "ZAM_Tjunction-1_171_T-1.xml"
         main(
-            scenario_path=path_scenario
+            scenario_path=path_scenario,
+            save_img=False
         )
