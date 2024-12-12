@@ -112,11 +112,10 @@ def main(
 if __name__ == "__main__":
 
     dir_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios"
-    filenames = os.listdir(dir_path)
+    filenames = sorted(os.listdir(dir_path))
 
     for file_name in filenames:
-        if "ZAM_Tutorial_Urban-3_2.xml" not in file_name:
-            continue
+        print(f'Planning scenario {file_name}')
 
         scenario_path = os.path.join(dir_path, file_name)
         save_dir = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/output"

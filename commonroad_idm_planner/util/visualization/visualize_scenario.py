@@ -134,7 +134,8 @@ def make_gif(
     path_to_img_dir: Union[Path, str],
     scenario_name: str,
     num_imgs: int,
-    duration: float = 0.1
+    duration: float = 0.1,
+    abort_img_threshold: int = 100
 ) -> None:
 
     if not os.path.exists(path_to_img_dir) or not os.path.isdir(path_to_img_dir) or not os.path.isabs(path_to_img_dir):
@@ -158,7 +159,7 @@ def make_gif(
         time.sleep(0.2)
         cnt += 1
 
-    if cnt == 50:
+    if cnt == abort_img_threshold:
         raise ValueError(f"Could not find all expected imgs")
 
     imgs_pil = [Image.open(os.path.join(path_to_img_dir, img)) for img in imgs]

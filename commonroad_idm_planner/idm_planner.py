@@ -161,7 +161,7 @@ class IDMPlanner(BasePlanner):
             planning_problem=self._planning_problem
         )
         self._velocity_profile: np.ndarray = None
-        #self._calc_velocity_profile()
+        self._calc_velocity_profile()
         self._is_goal_reached = False
         self._goal_state = None
 
@@ -247,12 +247,13 @@ class IDMPlanner(BasePlanner):
             v_alpha_current = self._trajectory_one_planning_cycle.current_state.velocity
 
 
-            _, idx = kd_tree.query(self._trajectory_one_planning_cycle.current_state.position)
-            x_last = self._reference_path.path_length_per_point[idx]
+            _, idx_start = kd_tree.query(self._trajectory_one_planning_cycle.current_state.position)
+            v_profile = float(self._velocity_profile[idx_start])
+            x_last = self._reference_path.path_length_per_point[idx_start]
             v_last = self._trajectory_one_planning_cycle.current_state.velocity
 
 
-            s_alpha = x_alpha_minus_1 - self._reference_path.path_length_per_point[idx] - l_alpha_minus_1
+            s_alpha = x_alpha_minus_1 - self._reference_path.path_length_per_point[idx_start] - l_alpha_minus_1
 
             delta_v_alpha = v_alpha - v_alpha_minus_1
             s_star = (self._config.jam_distance_zero + v_alpha * self._config.safe_time_headway +
@@ -277,7 +278,7 @@ class IDMPlanner(BasePlanner):
                 x_last = x_alpha_current
                 v_last = v_alpha_current
 
-                s_alpha = x_alpha_minus_1 - self._reference_path.path_length_per_point[idx] - l_alpha_minus_1
+                s_alpha = x_alpha_minus_1 - self._reference_path.path_length_per_point[idx_start] - l_alpha_minus_1
 
                 delta_v_alpha = v_alpha - v_alpha_minus_1
                 s_star = (self._config.jam_distance_zero + v_alpha * self._config.safe_time_headway +
@@ -285,8 +286,17 @@ class IDMPlanner(BasePlanner):
                             self._config.maximum_acceleration * self._config.desired_deceleration)
                           )
 
-            # move along refernce path
-            arc_idx_new = np.argmin(np.abs(self._reference_path.path_length_per_point - x_alpha_current))
+            # check if IDM is above velocity profile, if so, use velocity profile instead
+            if v_alpha_current > v_profile:
+                self._logger.debug("Using velocity profile instead of idm")
+                # Assumption: calc next position with constant velocity but update acceleration and velocity afterward
+                x_alpha_current = self._reference_path.path_length_per_point[idx_start] + v_profile * step_length
+                arc_idx_new = np.argmin(np.abs(self._reference_path.path_length_per_point - x_alpha_current))
+                v_alpha_current = self._velocity_profile[arc_idx_new]
+                v_alpha_dot = (v_alpha_current - v_profile) / step_length
+            else:
+                # move along refernce path with idm
+                arc_idx_new = np.argmin(np.abs(self._reference_path.path_length_per_point - x_alpha_current))
 
             idm_state = IDMState(
                 position=self._reference_path.reference_path[arc_idx_new],
@@ -313,10 +323,10 @@ class IDMPlanner(BasePlanner):
         """
 
         kd_tree: KDTree = KDTree(self._reference_path.reference_path)
-        _, idx = kd_tree.query(self._trajectory_one_planning_cycle.current_state.position)
-        x_last = self._reference_path.path_length_per_point[idx]
+        _, idx_start = kd_tree.query(self._trajectory_one_planning_cycle.current_state.position)
+        x_last = self._reference_path.path_length_per_point[idx_start]
         v_last = self._trajectory_one_planning_cycle.current_state.velocity
-        #v_profile = float(self._velocity_profile[idx])
+        v_profile = float(self._velocity_profile[idx_start])
 
         v_alpha: float = self._trajectory_one_planning_cycle.current_state.velocity
 
@@ -347,8 +357,17 @@ class IDMPlanner(BasePlanner):
             x_last = x_alpha_current
             v_last = v_alpha_current
 
-        # move along refernce path
-        arc_idx_new = np.argmin(np.abs(self._reference_path.path_length_per_point - x_alpha_current))
+        # check if IDM is above velocity profile, if so, use velocity profile instead
+        if v_alpha_current > v_profile:
+            self._logger.debug("Using velocity profile instead of idm")
+            # Assumption: calc next position with constant velocity but update acceleration and velocity afterward
+            x_alpha_current = self._reference_path.path_length_per_point[idx_start] + v_profile * step_length
+            arc_idx_new = np.argmin(np.abs(self._reference_path.path_length_per_point - x_alpha_current))
+            v_alpha_current = self._velocity_profile[arc_idx_new]
+            v_alpha_dot = (v_alpha_current - v_profile) / step_length
+        else:
+            # move along refernce path with idm
+            arc_idx_new = np.argmin(np.abs(self._reference_path.path_length_per_point - x_alpha_current))
 
         idm_state = IDMState(
             position=self._reference_path.reference_path[arc_idx_new],

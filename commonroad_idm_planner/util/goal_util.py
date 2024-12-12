@@ -29,7 +29,13 @@ def get_goal_idx(
         has_goal = True
 
     if has_goal:
-        goal_position = goal_region.state_list[0].position.center
+        if hasattr(goal_region.state_list[0].position, "center"):
+            goal_position = goal_region.state_list[0].position.center
+        elif hasattr(goal_region.state_list[0].position, "shapes"):
+            goal_position = goal_region.state_list[0].position.shapes[0].center
+        else:
+            raise NotImplementedError(f"Goal state description not used")
+
         _, goal_idx = kd_tree.query(goal_position)
 
     return has_goal, goal_idx
