@@ -75,6 +75,8 @@ class IDMPlanner(BasePlanner):
         self._is_goal_reached: bool = False
         self._goal_state: IDMState = None
 
+        # collistion checks
+
 
     @property
     def trajectory_over_scenario(self) -> IDMTrajectory:
@@ -99,7 +101,17 @@ class IDMPlanner(BasePlanner):
 
     @property
     def current_state(self) -> IDMState:
+        """
+        :return: IDMState for current final state of trajectory over scenario
+        """
         return self._trajectory_over_scenario.final_state
+
+    @property
+    def velocity_profile(self) -> np.ndarray:
+        """
+        :return: (n,) np.ndarray for velocity profile
+        """
+        return self._velocity_profile
 
     def plan(self) -> IDMTrajectory:
         """

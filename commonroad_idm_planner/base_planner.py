@@ -4,6 +4,7 @@ import logging
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.scenario import Scenario
 from commonroad_route_planner.reference_path import ReferencePath
+from commonroad_dc.pycrcc import CollisionChecker
 
 # own code
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
@@ -25,6 +26,9 @@ class BasePlanner(ABC):
         self._scenario = scenario
         self._planning_problem = planning_problem
         self._config = config
+
+        # collision checker
+        self._collision_checker: CollisionChecker = None
 
         sanity_check_planning_problem(planning_problem=planning_problem)
 
