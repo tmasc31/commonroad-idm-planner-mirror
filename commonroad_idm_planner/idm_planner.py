@@ -69,7 +69,7 @@ class IDMPlanner(BasePlanner):
 
         # velocity profile
         self._velocity_profile: np.ndarray = None
-        #self._calc_velocity_profile()
+        self._calc_velocity_profile()
 
         # goal information
         self._is_goal_reached: bool = False
@@ -444,17 +444,17 @@ class IDMPlanner(BasePlanner):
                 v_current = self._velocity_profile[idx_arc]
 
                 # problem conditioning
-                if 4*v_current**2 - 2*a_decel_max*delta_s <= 0:
+                if 4*v_current**2 + 2*a_decel_max*delta_s <= 0:
                     v_back = 0
                 else:
-                    v_back = - v_current + math.sqrt(4*v_current**2 - 2*a_decel_max*delta_s)
+                    v_back = - v_current + math.sqrt(4*v_current**2 + 2*a_decel_max*delta_s)
 
                 if v_back < 0:
                     v_back = 0
                 else:
                     pass
 
-                self._velocity_profile[idx_arc] = min(v_back, self._velocity_profile[idx_arc])
+                self._velocity_profile[idx_arc-1] = min(v_back, self._velocity_profile[idx_arc-1])
             else:
                 pass
 

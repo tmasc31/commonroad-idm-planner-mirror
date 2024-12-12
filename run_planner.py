@@ -1,3 +1,4 @@
+import math
 import os.path
 from pathlib import Path
 
@@ -103,6 +104,7 @@ def main(
             idm_trajectory=idm_planner.trajectory_over_scenario,
             idm_config=config,
             save_img=save_img,
+            delta_t=scenario.dt,
             save_path=save_path_physics
         )
 
@@ -113,6 +115,9 @@ if __name__ == "__main__":
     filenames = os.listdir(dir_path)
 
     for file_name in filenames:
+        if "ZAM_Tutorial_Urban-3_2.xml" not in file_name:
+            continue
+
         scenario_path = os.path.join(dir_path, file_name)
         save_dir = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/output"
         save_gif: bool = True

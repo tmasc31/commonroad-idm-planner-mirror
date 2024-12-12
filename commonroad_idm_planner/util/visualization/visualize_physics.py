@@ -32,6 +32,7 @@ from typing import List, Tuple, Union
 def visualize_physics(
     idm_trajectory: IDMTrajectory,
     idm_config: IDMConfig,
+    delta_t: float,
     threshold_plot_v_max: float = 3.0,
     threshold_plot_acc_max: float = 0.5,
     threshold_plot_decel_max: float = 0.5,
@@ -59,7 +60,8 @@ def visualize_physics(
     visualize_jerk_over_time(
         idm_trajectory=idm_trajectory,
         save_img=save_img,
-        save_path=save_path
+        save_path=save_path,
+        delta_t=delta_t
     )
 
 
@@ -142,6 +144,7 @@ def visualize_acceleration_over_time(
 
 def visualize_jerk_over_time(
         idm_trajectory: IDMTrajectory,
+        delta_t: float,
         save_img: bool = False,
         save_path: Union[str, Path] = None
 ) -> None:
@@ -154,12 +157,11 @@ def visualize_jerk_over_time(
 
     for idx in range(len(accelerations) - 1):
         delta_a: float = accelerations[idx + 1] - accelerations[idx]
-        delta_t: float = time_steps[idx + 1] - accelerations[idx]
         if(delta_t > 0):
             j: float = delta_a / delta_t
             jerk.append(j)
         else:
-            raise ValueError("encountered delta t of 0s, cannot compute jerk")
+            raise ValueError(f"encountered delta t of {delta_t}s, cannot compute jerk")
 
 
     plt.cla()
