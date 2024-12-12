@@ -2,6 +2,8 @@ import sys
 
 import commonroad.geometry.shape
 from commonroad.geometry.shape import Shape
+from commonroad_dc.boundary.boundary import create_road_boundary_obstacle
+from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch import create_collision_object
 from commonroad_dc.pycrcc import CollisionChecker, CollisionObject, ShapeGroup
 from commonroad_dc.collision.collision_detection.scenario import (
     collision_object_func_dict,
@@ -51,9 +53,10 @@ def create_collision_checker(scenario: Scenario) -> CollisionChecker:
     return collision_checker_func[type(scenario)](scenario, params)
 
 
-def create_collision_object_from_list(cr_shape_list: List[Shape]) -> List[CollisionObject]:
+def create_collision_object_from_list(cr_shape_list: List[Union[Shape, ShapeGroup]]) -> List[CollisionObject]:
     """
     convert list of cr shapes to to collision checker
+    :param cr_shape_list: list of cr shapes
     :return: Returns list of collision checker objects
     """
 
@@ -68,6 +71,12 @@ def create_collision_object_from_cr_shape(
         cr_shape: Union[Shape, ShapeGroup],
         params: Optional[dict]
 ) -> CollisionObject:
+    """
+    Create collision object from cr shape or shapegrup
+    :param cr_shape:
+    :param params:
+    :return:
+    """
 
     if params is None:
         params = create_default_params()
@@ -80,7 +89,46 @@ def create_collision_object_from_cr_shape(
             and not isinstance(cr_shape, commonroad.geometry.shape.ShapeGroup)
     ):
         shape = minkowski_sum_circle(cr_shape, params['minkowski_sum_circle_radius'], params['resolution'])
-        return collision_object_func[type(shape)](shape, params)
+        coll_obj_func = collision_object_func[type(shape)](shape, params)
     else:
-        return collision_object_func[type(cr_shape)](cr_shape, params)
+        coll_obj_func = collision_object_func[type(cr_shape)](cr_shape, params)
+
+
+    return coll_obj_func
+
+
+
+def set_collions(
+        collision_checker: CollisionChecker,
+        scenario: Scenario,
+        with_static_obstacles: bool = False
+) -> None:
+    """
+    Generates road boundaries, static and dynamic
+    :param collision_checker: cr collision checker
+    :param scenario: cr scenario
+    :param with_static_obstacles: (default false) also collision checks with static obstacles
+    """
+
+    # road boundaries
+    _, road_boundaries_obj = create_road_boundary_obstacle(scenario)
+    collision_checker.add_collision_object(road_boundaries_obj)
+
+    # dynamic obstacles
+    for dyn_obs in scenario.dynamic_obstacles:
+        coll_obs = create_collision_object(dyn_obs)
+        collision_checker.add_collision_object(coll_obs)
+
+
+    # static obstacles
+    if with_static_obstacles:
+        for stat_obs in scenario.static_obstacles:
+            coll_obs = create_collision_object(stat_obs)
+            collision_checker.add_collision_object(coll_obs)
+
+
+
+
+
+
 

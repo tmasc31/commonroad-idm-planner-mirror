@@ -203,6 +203,31 @@ class IDMPlanner(BasePlanner):
         else:
             self._logger.debug(f"cannot prune scenario trajectory since goal is not reached")
 
+
+    def check_collision(
+            self,
+            one_cycle: bool = True
+    ) -> bool:
+        """
+        :param one_cycle: if true, trajectory of this planning cycle is checked, else entire scenario trajectory
+        :return: True if collision occured
+        """
+        relevant_trajectory = self._trajectory_one_planning_cycle if one_cycle else self._trajectory_over_scenario
+
+        collision, collision_step = relevant_trajectory.check_collision(
+            collision_checker=self._collision_checker,
+            vehicle_width=self._config.vehicle_width,
+            vehicle_length=self._config.vehicle_length
+        )
+
+        if collision:
+            self._logger.warning(f"Collision occured at step {collision_step}")
+        else:
+            pass
+
+        return collision
+
+
     def _compute_follow_mode_for_one_time_step(
             self,
             dyn_obstacle_id: int,

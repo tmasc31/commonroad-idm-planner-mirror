@@ -9,6 +9,7 @@ from commonroad_dc.pycrcc import CollisionChecker
 # own code
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
+from commonroad_idm_planner.util.collision_checks import create_collision_checker, set_collions
 from commonroad_idm_planner.util.pp_util import sanity_check_planning_problem
 
 
@@ -28,7 +29,11 @@ class BasePlanner(ABC):
         self._config = config
 
         # collision checker
-        self._collision_checker: CollisionChecker = None
+        self._collision_checker: CollisionChecker = create_collision_checker(scenario=self._scenario)
+        set_collions(
+            collision_checker=self._collision_checker,
+            scenario=self._scenario,
+        )
 
         sanity_check_planning_problem(planning_problem=planning_problem)
 
@@ -50,6 +55,29 @@ class BasePlanner(ABC):
         :return: logger
         """
         return self._logger
+
+    @property
+    def collision_checker(self) -> CollisionChecker:
+        """
+        :return: cr collision checker
+        """
+        return self._collision_checker
+
+
+    def update_collision_checker_and_scenario(
+            self,
+            scenario: Scenario,
+    ) -> None:
+        """
+        Resets collision checker.
+        """
+        self._scenario = scenario
+        self._collision_checker: CollisionChecker = create_collision_checker(scenario=self._scenario)
+        set_collions(
+            collision_checker=self._collision_checker,
+            scenario=self._scenario,
+        )
+
 
     @abstractmethod
     def plan(self) -> IDMTrajectory:

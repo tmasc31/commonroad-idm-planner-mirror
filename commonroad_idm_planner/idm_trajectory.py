@@ -3,7 +3,7 @@ import warnings
 
 import numpy as np
 
-from typing import Dict, Optional, Union, List
+from typing import Dict, Optional, Union, List, Tuple
 
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
@@ -11,6 +11,8 @@ from commonroad.scenario.state import CustomState, InitialState
 from commonroad.scenario.trajectory import Trajectory
 from commonroad.scenario.obstacle import TrajectoryPrediction
 from commonroad.geometry.shape import Rectangle
+from commonroad_dc.pycrcc import CollisionChecker, TimeVariantCollisionObject, RectOBB
+
 
 @dataclass
 class IDMState:
@@ -206,5 +208,51 @@ class IDMTrajectory:
                 initial_state=initial_state,
                 prediction=trajectory_prediction,
             )
+
+
+    def check_collision(
+            self,
+            collision_checker: CollisionChecker,
+            vehicle_width: float,
+            vehicle_length: float
+    ) -> Tuple[bool, Union[int, None]]:
+        """
+        Checks collision and returns true if so
+        :param collision_checker: cr collision checker
+        :param vehicle_width: vehicle width
+        :param vehicle_length: vehicle length
+        :return: true if collision and time step
+        """
+        half_length: float = vehicle_length / 2
+        half_width: float = vehicle_width / 2
+        collide_flag: bool = False
+        collision_step: int = None
+
+        for step, state in self._state_dict.items():
+            # check each pose for collisions
+            for i in range(state.position.shape[0]):
+                ego = TimeVariantCollisionObject(state.time_step + step)
+                occupancy = RectOBB(
+                    half_width,
+                    half_length,
+                    state.orientation,
+                    state.position[0],
+                    state.position[1]
+                )
+                ego.append_obstacle(occupancy)
+                if collision_checker.collide(ego):
+                    collide_flag = True
+                    collision_step = step
+                    break
+                else:
+                    pass
+
+            if collide_flag:
+                break
+            else:
+                pass
+
+
+        return collide_flag, collision_step
 
 

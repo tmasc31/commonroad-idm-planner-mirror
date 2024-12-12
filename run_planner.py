@@ -49,6 +49,8 @@ def main(
 
     trajectory_one_cycle: IDMTrajectory = idm_planner.plan()
 
+    collision: bool = idm_planner.check_collision()
+
     for replan_cycle_idx in range(6):
         new_pp: PlanningProblem = pp_factory.planning_problem_from_idm_state(
             idm_state=trajectory_one_cycle.final_state,
@@ -65,6 +67,8 @@ def main(
             planning_problem=new_pp,
             reference_path=new_rp
         )
+
+        collision: bool = idm_planner.check_collision()
 
         if idm_planner.is_goal_reached == True:
             idm_planner.logger.info(
