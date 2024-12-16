@@ -1,0 +1,32 @@
+site_name: CommonRoad IDM Planner
+
+theme:
+  name: material
+  logo: assets/commonroad_white150.png
+
+plugins:
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            docstring_style: sphinx
+            show_root_heading: false
+            heading_level: 3
+            show_module_names: False
+  - search
+
+nav:
+  - Introduction:
+    - "Introduction": index.md
+
+
+  - Examples:
+      - "IDM Fast API": fast_api.md
+      - "Long Example Usage": example.md
+
+  - API:
+      - "IDM Planner": api/idm_planner.md
+      - "IDM Trajectory": api/idm_trajectory.md
+      - "IDM Config": api/config.md
+      - "Visualization": api/visualization.md
+      - "IDM Fast API": api/idm_fapi.md
