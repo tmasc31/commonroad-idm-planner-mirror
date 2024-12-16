@@ -77,7 +77,7 @@ def main(
             if collision_status.collision_detected:
                 idm_planner.logger.info(f"{collision_status}")
 
-            if idm_planner.is_goal_reached == True:
+            if idm_planner.is_goal_reached:
                 idm_planner.logger.info(
                     f"Goal is reached:  \n"
                     f"  planner goal state: {idm_planner.goal_state} \n"
