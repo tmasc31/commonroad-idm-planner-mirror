@@ -1,22 +1,27 @@
-import warnings
 import logging
-from symbol import factor
-from typing import Tuple
 
+from commonroad.planning.planning_problem import PlanningProblem
+from scipy.spatial import KDTree
 import numpy as np
+
+# commonroad
 from commonroad.common.util import Interval
 from commonroad.planning.goal import GoalRegion
-from commonroad.planning.planning_problem import PlanningProblem
-from commonroad.scenario.state import InitialState
-from commonroad.geometry.shape import Rectangle
-from scipy.spatial import KDTree
 
-from commonroad_idm_planner.idm_trajectory import IDMState
+# typing
+from typing import Tuple
+
 
 def get_goal_idx(
         goal_region: GoalRegion,
         reference_path: np.ndarray
 ) -> Tuple[bool, int]:
+    """
+    get idx of point on reference path closest to center of (first) goal state
+    :param goal_region: cr goal region
+    :param reference_path: (n,2) points
+    :return: (True and idx), if point is found, else (False, None)
+    """
 
     has_goal: bool = True
     goal_idx: int = None

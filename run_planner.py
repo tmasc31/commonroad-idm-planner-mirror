@@ -1,4 +1,4 @@
-import math
+
 import os.path
 from pathlib import Path
 
@@ -88,8 +88,13 @@ def main(
 
     if show_plots:
         print(f"generating images")
-        save_path = os.path.join(save_dir, str(scenario.scenario_id))
-        save_path_physics = os.path.join(save_dir, str(scenario.scenario_id), "physics")
+
+        if save_img:
+            save_path = os.path.join(save_dir, str(scenario.scenario_id))
+            save_path_physics = os.path.join(save_dir, str(scenario.scenario_id), "physics")
+        else:
+            save_path = None
+            save_path_physics = None
 
 
         visualize_idm_trajectory(
