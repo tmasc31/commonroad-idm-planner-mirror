@@ -1,6 +1,9 @@
 ## CommoRoad IDM Planner
 A simple IDM implementation as benchmarking baseline.
 
+## Documentation
+The documentation can be found [here](https://commonroad-idm-planner-ddfe71.pages.gitlab.lrz.de/)
+
 ## Integrated Models
 - Intelligent Driver Models (IDM) [1]
 
