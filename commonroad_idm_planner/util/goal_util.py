@@ -22,7 +22,6 @@ def get_goal_idx(
     :param reference_path: (n,2) points
     :return: (True and idx), if point is found, else (False, None)
     """
-
     has_goal: bool = True
     goal_idx: int = None
     kd_tree: KDTree = KDTree(reference_path)

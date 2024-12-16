@@ -1,9 +1,11 @@
 from dataclasses import dataclass
 
 
-
 @dataclass
 class IDMConfig:
+    """
+    IDM config
+    """
     v_desired: float
     safe_time_headway: float
     maximum_acceleration: float
@@ -23,6 +25,15 @@ class IDMConfigFactory:
 
     @staticmethod
     def generate_default_config() -> IDMConfig:
+        """
+        Generates IDM Config with default value from original paper.
+        Treiber, Martin; Hennecke, Ansgar; Helbing, Dirk (2000),
+        "Congested traffic states in empirical observations and microscopic simulations",
+        Physical Review E, 62 (2): 1805–1824
+
+
+        :return:
+        """
         return IDMConfig(
             v_desired=30,
             safe_time_headway=1.6,
@@ -49,6 +60,20 @@ class IDMConfigFactory:
         vehicle_width: float,
         planning_horizon: int
     ) -> IDMConfig:
+        """
+        Generates custom IDM config
+        :param v_desired: maximum desired speed
+        :param safe_time_headway: time headway to leading vehicle
+        :param maximum_acceleration: maximum desired acceleration
+        :param desired_deceleration: maximum POSITIVE desired decelaration
+        :param acceleration_exponent: acceleration exponent
+        :param jam_distance_zero: s_0 in paper
+        :param jam_distance_one: s_1 in paper
+        :param vehicle_length: length of ego vehicle
+        :param vehicle_width: width of ego vehicle
+        :param planning_horizon: planning horizon in time steps
+        :return: IDM Config
+        """
         return IDMConfig(
             v_desired=v_desired,
             safe_time_headway=safe_time_headway,
@@ -73,8 +98,22 @@ class IDMConfigFactory:
             s1: float,
             l: float,
             w: float,
-            planning_hoirzon: int
+            planning_horizon: int
     ) -> IDMConfig:
+        """
+        Generates custom IDM config
+        :param v_0: maximum desired speed
+        :param T: time headway to leading vehicle
+        :param a: maximum desired acceleration
+        :param b: maximum POSITIVE desired decelaration
+        :param delta: acceleration exponent
+        :param s0: jam distance zero
+        :param s1: jam distance one
+        :param l: vehicle length
+        :param w: vehicle width
+        :param planning_horizon: planning horizon in time steps
+        :return: IDM config
+        """
         return IDMConfig(
             v_desired=v_0,
             safe_time_headway=T,
@@ -85,7 +124,7 @@ class IDMConfigFactory:
             jam_distance_one=s1,
             vehicle_length=l,
             vehicle_width=w,
-            planning_horizon=planning_hoirzon
+            planning_horizon=planning_horizon
         )
 
 

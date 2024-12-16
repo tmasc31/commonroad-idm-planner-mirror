@@ -18,12 +18,17 @@ from commonroad_idm_planner.idm_trajectory import IDMTrajectory, IDMState
 
 @dataclass
 class ClosestObstacleInfo:
+    """
+    Info on closest obstacle
+    :param exist: True, if leading obstacle exists
+    :param obstacle_id: ID of leading obstacle or None
+    :param time_step: time step at which leading obstacle enters reference path
+    :param distance: distance to leading obstacle at time step
+    """
     exist: bool
     obstacle_id: int
     time_step: int
     distance: float
-
-
 
 
 def get_closest_obstacle_front_on_reference_path(
@@ -34,7 +39,16 @@ def get_closest_obstacle_front_on_reference_path(
         time_step_start: int,
         time_step_end: int
 ) -> ClosestObstacleInfo:
-
+    """
+    Gets closest leading vehicle in front of ego vehicle on reference path
+    :param scenario: cr scenario
+    :param reference_path: (n,2) np.ndarray of cartesian points
+    :param path_length_per_point: arc
+    :param current_position: current ego position (2,)
+    :param time_step_start: start time step of evaluation
+    :param time_step_end: end time step of evaluation
+    :return: info object
+    """
     exists: bool = False
     dyn_id: int = None
     distance: float = np.infty
@@ -47,7 +61,6 @@ def get_closest_obstacle_front_on_reference_path(
         front_path: np.ndarray = reference_path[idx_ego:, :]
         shapely_polyline: LineString = LineString(front_path)
 
-        # TODO: Bugfix: Take shortest distance
         # TODO: consider actual distances, shapes
         for obstacle in scenario.dynamic_obstacles:
             for idx in range(time_step_start, min(time_idx, time_step_end, obstacle.prediction.final_time_step) + 1):

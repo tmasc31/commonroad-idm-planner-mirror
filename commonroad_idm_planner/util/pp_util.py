@@ -1,12 +1,12 @@
-import warnings
 import logging
 
+# commonroad
 from commonroad.common.util import Interval
 from commonroad.planning.goal import GoalRegion
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.state import InitialState
-from commonroad.geometry.shape import Rectangle
 
+# own code base
 from commonroad_idm_planner.idm_trajectory import IDMState
 
 
@@ -17,6 +17,7 @@ def sanity_check_planning_problem(
     """
     Checks some common mistakes in planning problem description
     :param planning_problem: cr planning problem
+    :param time_threshold: number of time steps minimum required for goal time intervall length
     :return: True if sane
     """
     logger = logging.getLogger("cr_idm.util.planning")
@@ -46,9 +47,10 @@ def sanity_check_planning_problem(
 
 
 
-
-
 class PlanningProblemFactory:
+    """
+    Factory for creating cr planning problems from different states. Useful for replanning.
+    """
 
     @staticmethod
     def planning_problem_from_idm_state(
@@ -56,6 +58,13 @@ class PlanningProblemFactory:
             goal_region: GoalRegion,
             planning_problem_id: int
     ) -> PlanningProblem:
+        """
+        Generate planning problem from IDM state
+        :param idm_state: IDM state
+        :param goal_region: CR goal regtion
+        :param planning_problem_id: id for new planning problem
+        :return: cr planning problem
+        """
         new_init_state = InitialState(
             position=idm_state.position,
             velocity=idm_state.velocity,

@@ -77,11 +77,10 @@ def create_collision_object_from_cr_shape(
 ) -> CollisionObject:
     """
     Create collision object from cr shape or shapegrup
-    :param cr_shape:
-    :param params:
-    :return:
+    :param cr_shape: cr shape object
+    :param params: weird params
+    :return: CR CollisionObject
     """
-
     if params is None:
         params = create_default_params()
 
@@ -140,8 +139,19 @@ def colliding_obstacles_id_at_step(
         ego_orientation: float,
         ego_width: float,
         ego_length: float,
-        fast_check_radius: float = 10.0
+        fast_check_radius: float = 20.0
 ) -> List[int]:
+    """
+    Python-based collision check at time step
+    :param scenario: cr scenario
+    :param step: time step
+    :param ego_position: (2,) np.ndarray position
+    :param ego_orientation: ego orienation
+    :param ego_width: vehicle width
+    :param ego_length: vehicle length
+    :param fast_check_radius: radius for fast-checking agains other traffic participants
+    :return: list of ids of colliding obstacles
+    """
 
     coll_obs_ids: List[int] = list()
     l_half = ego_length / 2
@@ -158,7 +168,6 @@ def colliding_obstacles_id_at_step(
 
     dyn_obs_ids_at_step = scenario.obstacle_states_at_time_step(time_step=step).keys()
     obs_at_step = [scenario.obstacle_by_id(obs_id) for obs_id in dyn_obs_ids_at_step]
-
 
     # two stage collision check
     for obs in obs_at_step:

@@ -14,6 +14,9 @@ from commonroad_idm_planner.util.pp_util import sanity_check_planning_problem
 
 
 class BasePlanner(ABC):
+    """
+    Base planner class
+    """
 
     def __init__(
             self,
@@ -22,6 +25,13 @@ class BasePlanner(ABC):
             config: IDMConfig,
             logging_level: int = logging.INFO
     ) -> None:
+        """
+        Base planner class
+        :param scenario: cr scenario
+        :param planning_problem: cr planning problem
+        :param config: IDM config
+        :param logging_level: logging level (default: logging.INFO)
+        """
         logging.basicConfig(level=logging_level)
         self._logger = logging.getLogger("cr_idm.base_planner")
         self._scenario = scenario
@@ -69,6 +79,7 @@ class BasePlanner(ABC):
             scenario: Scenario,
     ) -> None:
         """
+        :param scenario: cr scenario
         Resets collision checker.
         """
         self._scenario = scenario
@@ -78,9 +89,12 @@ class BasePlanner(ABC):
             scenario=self._scenario,
         )
 
-
     @abstractmethod
     def plan(self) -> IDMTrajectory:
+        """
+        Plans trajectory until planning horizon
+        :return: IDM Trajectory
+        """
         pass
 
     @abstractmethod
@@ -89,6 +103,12 @@ class BasePlanner(ABC):
             planning_problem: PlanningProblem,
             reference_path: ReferencePath
     ) -> IDMTrajectory:
+        """
+        Replans trajectory given a new planning problem
+        :param planning_problem: cr planning problem
+        :param reference_path: reference path
+        :return: IDM Trajectory
+        """
         pass
 
     @abstractmethod
@@ -96,4 +116,8 @@ class BasePlanner(ABC):
             self,
             config: IDMConfig,
     ) -> None:
+        """
+        Update config
+        :param config: updated config
+        """
         pass

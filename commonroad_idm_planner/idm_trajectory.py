@@ -20,6 +20,14 @@ from commonroad_idm_planner.util.collision.collision_status import CollisionStat
 
 @dataclass
 class IDMState:
+    """
+    IDM State
+    :param position: (2,) np.ndarray cartesian position
+    :param acceleration: acceleration
+    :param orientation: orientation
+    :param time_step: time step
+    :param sanity: sanity
+    """
     position: np.ndarray
     velocity: float
     acceleration: float
@@ -34,6 +42,10 @@ class IDMState:
         return True if self.time_step >= 0 else False
 
     def to_cr_custom_state(self) -> CustomState:
+        """
+        Convert to CR custom state
+        :return: cr custom state
+        """
         return CustomState(
             position=self.position,
             velocity=self.velocity,
@@ -45,6 +57,10 @@ class IDMState:
         )
 
     def to_cr_initial_state(self) -> InitialState:
+        """
+        convert to cr initial state
+        :return: cr initial state
+        """
         return InitialState(
             position=self.position,
             velocity=self.velocity,
