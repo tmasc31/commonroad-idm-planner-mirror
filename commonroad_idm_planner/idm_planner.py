@@ -25,6 +25,7 @@ from commonroad_idm_planner.util.closest_obstacle import get_closest_obstacle_fr
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
 from commonroad_idm_planner.util.goal_util import get_goal_idx
 from commonroad_idm_planner.util.pp_util import sanity_check_planning_problem
+from commonroad_idm_planner.util.velocity_planning import calc_velocity_profile
 
 
 class IDMPlanner(BasePlanner):
@@ -438,82 +439,12 @@ class IDMPlanner(BasePlanner):
         """
         Calcs default velocity profile so planner has desired velocity at goal.
         Uses adapted velocity backward propagation from Velenis et al.
-        :return:
         """
-        # TODO: Move stuff to utils
-
-        self._velocity_profile = np.ones_like(self._reference_path.path_length_per_point) * self._config.v_desired
-
-        # TODO: Only do every x-th point and interpolate to save time
-        for idx in range(self._reference_path.reference_path.shape[0]):
-            point = self._reference_path.reference_path[idx]
-            # legal speed
-            if len(self._scenario.lanelet_network.find_lanelet_by_position([point])[0]) == 0:
-                continue
-            else:
-                pass
-
-            current_lanelet_id = self._scenario.lanelet_network.find_lanelet_by_position(
-                [point]
-            )[0][0]
-            current_lanelet: Lanelet = self._scenario.lanelet_network.find_lanelet_by_id(current_lanelet_id)
-            for ts_id in current_lanelet.traffic_signs:
-                ts = self._scenario.lanelet_network.find_traffic_sign_by_id(ts_id)
-                for ts_el in ts.traffic_sign_elements:
-                    if ts_el.traffic_sign_element_id.name == "MAX_SPEED":
-                        self._velocity_profile[idx] = min(float(ts_el.additional_values[0]), self._velocity_profile[idx])
-                    else:
-                        pass
-
-        # TODO: Currently only positional goals are supported, no time-only goals
-        # check if goal has position
-        positional_goal_exists, idx_goal = get_goal_idx(
+        self._velocity_profile: np.ndarray = calc_velocity_profile(
             reference_path=self._reference_path.reference_path,
-            goal_region=self.planning_problem.goal
+            arc=self._reference_path.path_length_per_point,
+            v_max=self._config.v_desired,
+            decelaration_max=self._config.desired_deceleration,
+            lanelet_network=self._scenario.lanelet_network,
+            planning_problem=self._planning_problem
         )
-
-        if positional_goal_exists and hasattr(self._planning_problem.goal.state_list[0], "velocity"):
-            # get v goal
-            if isinstance(self._planning_problem.goal.state_list[0].velocity, Interval):
-                # if interval take average
-                v_goal = max(
-                            0.0,
-                            (
-                                (self._planning_problem.goal.state_list[0].velocity.end
-                                + self._planning_problem.goal.state_list[0].velocity.start
-                                ) / 2
-                            )
-                        )
-            else:
-                v_goal = self._planning_problem.goal.state_list[0].velocity
-
-
-            self._velocity_profile[idx_goal] = v_goal
-            a_decel_max: float = self._config.desired_deceleration
-
-            for idx_arc in reversed(range(1, self._reference_path.path_length_per_point[:idx_goal + 1].shape[0])):
-                # s=1/2 a t**2 etc
-                s_current = self._reference_path.path_length_per_point[idx_arc]
-                s_back = self._reference_path.path_length_per_point[idx_arc - 1]
-
-                # absolute value since backward would induce minus otherwise
-                delta_s = abs(s_current - s_back)
-
-                v_current = self._velocity_profile[idx_arc]
-
-                # problem conditioning
-                if 4*v_current**2 + 2*a_decel_max*delta_s <= 0:
-                    v_back = 0
-                else:
-                    v_back = - v_current + math.sqrt(4*v_current**2 + 2*a_decel_max*delta_s)
-
-                if v_back < 0:
-                    v_back = 0
-                else:
-                    pass
-
-                self._velocity_profile[idx_arc-1] = min(v_back, self._velocity_profile[idx_arc-1])
-            else:
-                pass
-
-
