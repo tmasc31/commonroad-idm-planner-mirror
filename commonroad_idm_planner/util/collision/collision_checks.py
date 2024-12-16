@@ -7,40 +7,43 @@ import commonroad.geometry.shape
 import numpy as np
 from commonroad.geometry.shape import Shape
 from commonroad_dc.boundary.boundary import create_road_boundary_obstacle
-from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch import create_collision_object
+from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch import (
+    create_collision_object,
+)
 from commonroad_dc.pycrcc import CollisionChecker, CollisionObject, ShapeGroup
 from commonroad_dc.collision.collision_detection.scenario import (
     collision_object_func_dict,
     collision_checker_func_dict,
-
 )
 
 from commonroad.scenario.scenario import Scenario
-from commonroad_dc.collision.collision_detection.minkowski_sum import minkowski_sum_circle
+from commonroad_dc.collision.collision_detection.minkowski_sum import (
+    minkowski_sum_circle,
+)
 
 from typing import List, Optional, Union
 
 
 def create_collision_object_dict():
     collision_object_func = {}
-    if 'commonroad_dc.collision.collision_detection.scenario' in sys.modules.keys():
-        collision_object_func.update(
-            collision_object_func_dict)
+    if "commonroad_dc.collision.collision_detection.scenario" in sys.modules.keys():
+        collision_object_func.update(collision_object_func_dict)
     return collision_object_func
 
 
 def create_collision_checker_dict():
     collision_checker_func = {}
-    if 'commonroad_dc.collision.collision_detection.scenario' in sys.modules.keys():
-        collision_checker_func.update(
-            collision_checker_func_dict)
+    if "commonroad_dc.collision.collision_detection.scenario" in sys.modules.keys():
+        collision_checker_func.update(collision_checker_func_dict)
     return collision_checker_func
 
 
 def create_default_params():
-    params = {'minkowski_sum_circle': False,
-              'minkowski_sum_circle_radius': 1.0,
-              'resolution': 16}
+    params = {
+        "minkowski_sum_circle": False,
+        "minkowski_sum_circle_radius": 1.0,
+        "resolution": 16,
+    }
     return params
 
 
@@ -57,7 +60,9 @@ def create_collision_checker(scenario: Scenario) -> CollisionChecker:
     return collision_checker_func[type(scenario)](scenario, params)
 
 
-def create_collision_object_from_list(cr_shape_list: List[Union[Shape, ShapeGroup]]) -> List[CollisionObject]:
+def create_collision_object_from_list(
+    cr_shape_list: List[Union[Shape, ShapeGroup]]
+) -> List[CollisionObject]:
     """
     convert list of cr shapes to to collision checker
     :param cr_shape_list: list of cr shapes
@@ -72,8 +77,7 @@ def create_collision_object_from_list(cr_shape_list: List[Union[Shape, ShapeGrou
 
 
 def create_collision_object_from_cr_shape(
-        cr_shape: Union[Shape, ShapeGroup],
-        params: Optional[dict]
+    cr_shape: Union[Shape, ShapeGroup], params: Optional[dict]
 ) -> CollisionObject:
     """
     Create collision object from cr shape or shapegrup
@@ -87,24 +91,24 @@ def create_collision_object_from_cr_shape(
     collision_object_func = create_collision_object_dict()
 
     if (
-            isinstance(cr_shape, commonroad.geometry.shape.Shape)
-            and params['minkowski_sum_circle']
-            and not isinstance(cr_shape, commonroad.geometry.shape.ShapeGroup)
+        isinstance(cr_shape, commonroad.geometry.shape.Shape)
+        and params["minkowski_sum_circle"]
+        and not isinstance(cr_shape, commonroad.geometry.shape.ShapeGroup)
     ):
-        shape = minkowski_sum_circle(cr_shape, params['minkowski_sum_circle_radius'], params['resolution'])
+        shape = minkowski_sum_circle(
+            cr_shape, params["minkowski_sum_circle_radius"], params["resolution"]
+        )
         coll_obj_func = collision_object_func[type(shape)](shape, params)
     else:
         coll_obj_func = collision_object_func[type(cr_shape)](cr_shape, params)
 
-
     return coll_obj_func
 
 
-
 def set_collions(
-        collision_checker: CollisionChecker,
-        scenario: Scenario,
-        with_static_obstacles: bool = False
+    collision_checker: CollisionChecker,
+    scenario: Scenario,
+    with_static_obstacles: bool = False,
 ) -> None:
     """
     Generates road boundaries, static and dynamic
@@ -122,7 +126,6 @@ def set_collions(
         coll_obs = create_collision_object(dyn_obs)
         collision_checker.add_collision_object(coll_obs)
 
-
     # static obstacles
     if with_static_obstacles:
         for stat_obs in scenario.static_obstacles:
@@ -130,16 +133,14 @@ def set_collions(
             collision_checker.add_collision_object(coll_obs)
 
 
-
-
 def colliding_obstacles_id_at_step(
-        scenario: Scenario,
-        step: int,
-        ego_position: np.ndarray,
-        ego_orientation: float,
-        ego_width: float,
-        ego_length: float,
-        fast_check_radius: float = 20.0
+    scenario: Scenario,
+    step: int,
+    ego_position: np.ndarray,
+    ego_orientation: float,
+    ego_width: float,
+    ego_length: float,
+    fast_check_radius: float = 20.0,
 ) -> List[int]:
     """
     Python-based collision check at time step
@@ -163,17 +164,25 @@ def colliding_obstacles_id_at_step(
     )
 
     # move ego polygon to position and orientation
-    ego_shapely: ShapelyPolygon = translate(ego_shapely, ego_position[0], ego_position[1])
-    ego_shapely: ShapelyPolygon = rotate(ego_shapely, ego_orientation, (ego_position[0], ego_position[1]))
+    ego_shapely: ShapelyPolygon = translate(
+        ego_shapely, ego_position[0], ego_position[1]
+    )
+    ego_shapely: ShapelyPolygon = rotate(
+        ego_shapely, ego_orientation, (ego_position[0], ego_position[1])
+    )
 
     dyn_obs_ids_at_step = scenario.obstacle_states_at_time_step(time_step=step).keys()
     obs_at_step = [scenario.obstacle_by_id(obs_id) for obs_id in dyn_obs_ids_at_step]
 
     # two stage collision check
     for obs in obs_at_step:
-        if np.linalg.norm(obs.state_at_time(step).position - ego_position) < fast_check_radius:
-            a = obs.occupancy_at_time(time_step=step).shape.shapely_object
-            if obs.occupancy_at_time(time_step=step).shape.shapely_object.intersects(ego_shapely):
+        if (
+            np.linalg.norm(obs.state_at_time(step).position - ego_position)
+            < fast_check_radius
+        ):
+            if obs.occupancy_at_time(time_step=step).shape.shapely_object.intersects(
+                ego_shapely
+            ):
                 coll_obs_ids.append(obs.obstacle_id)
             else:
                 pass
@@ -181,5 +190,3 @@ def colliding_obstacles_id_at_step(
             pass
 
     return coll_obs_ids
-
-

@@ -6,6 +6,7 @@ class IDMConfig:
     """
     IDM config
     """
+
     v_desired: float
     safe_time_headway: float
     maximum_acceleration: float
@@ -44,7 +45,7 @@ class IDMConfigFactory:
             jam_distance_one=0,
             vehicle_length=5,
             vehicle_width=1.8,
-            planning_horizon=10
+            planning_horizon=10,
         )
 
     @staticmethod
@@ -58,7 +59,7 @@ class IDMConfigFactory:
         jam_distance_one: float,
         vehicle_length: float,
         vehicle_width: float,
-        planning_horizon: int
+        planning_horizon: int,
     ) -> IDMConfig:
         """
         Generates custom IDM config
@@ -84,21 +85,21 @@ class IDMConfigFactory:
             jam_distance_one=jam_distance_one,
             vehicle_length=vehicle_length,
             vehicle_width=vehicle_width,
-            planning_horizon=planning_horizon
+            planning_horizon=planning_horizon,
         )
 
     @staticmethod
     def generate_custom_config_symbols(
-            v_0: float,
-            T: float,
-            a: float,
-            b: float,
-            delta: float,
-            s0: float,
-            s1: float,
-            l: float,
-            w: float,
-            planning_horizon: int
+        v_0: float,
+        T: float,
+        a: float,
+        b: float,
+        delta: float,
+        s0: float,
+        s1: float,
+        l: float,
+        w: float,
+        planning_horizon: int,
     ) -> IDMConfig:
         """
         Generates custom IDM config
@@ -124,11 +125,5 @@ class IDMConfigFactory:
             jam_distance_one=s1,
             vehicle_length=l,
             vehicle_width=w,
-            planning_horizon=planning_horizon
+            planning_horizon=planning_horizon,
         )
-
-
-
-
-
-

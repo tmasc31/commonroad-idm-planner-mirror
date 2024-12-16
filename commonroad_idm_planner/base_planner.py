@@ -9,7 +9,10 @@ from commonroad_dc.pycrcc import CollisionChecker
 # own code
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
-from commonroad_idm_planner.util.collision.collision_checks import create_collision_checker, set_collions
+from commonroad_idm_planner.util.collision.collision_checks import (
+    create_collision_checker,
+    set_collions,
+)
 from commonroad_idm_planner.util.pp_util import sanity_check_planning_problem
 
 
@@ -19,11 +22,11 @@ class BasePlanner(ABC):
     """
 
     def __init__(
-            self,
-            scenario: Scenario,
-            planning_problem: PlanningProblem,
-            config: IDMConfig,
-            logging_level: int = logging.INFO
+        self,
+        scenario: Scenario,
+        planning_problem: PlanningProblem,
+        config: IDMConfig,
+        logging_level: int = logging.INFO,
     ) -> None:
         """
         Base planner class
@@ -39,7 +42,9 @@ class BasePlanner(ABC):
         self._config = config
 
         # collision checker
-        self._collision_checker: CollisionChecker = create_collision_checker(scenario=self._scenario)
+        self._collision_checker: CollisionChecker = create_collision_checker(
+            scenario=self._scenario
+        )
         set_collions(
             collision_checker=self._collision_checker,
             scenario=self._scenario,
@@ -73,17 +78,18 @@ class BasePlanner(ABC):
         """
         return self._collision_checker
 
-
     def update_collision_checker_and_scenario(
-            self,
-            scenario: Scenario,
+        self,
+        scenario: Scenario,
     ) -> None:
         """
         :param scenario: cr scenario
         Resets collision checker.
         """
         self._scenario = scenario
-        self._collision_checker: CollisionChecker = create_collision_checker(scenario=self._scenario)
+        self._collision_checker: CollisionChecker = create_collision_checker(
+            scenario=self._scenario
+        )
         set_collions(
             collision_checker=self._collision_checker,
             scenario=self._scenario,
@@ -99,9 +105,7 @@ class BasePlanner(ABC):
 
     @abstractmethod
     def re_plan(
-            self,
-            planning_problem: PlanningProblem,
-            reference_path: ReferencePath
+        self, planning_problem: PlanningProblem, reference_path: ReferencePath
     ) -> IDMTrajectory:
         """
         Replans trajectory given a new planning problem
@@ -113,8 +117,8 @@ class BasePlanner(ABC):
 
     @abstractmethod
     def update_config(
-            self,
-            config: IDMConfig,
+        self,
+        config: IDMConfig,
     ) -> None:
         """
         Update config

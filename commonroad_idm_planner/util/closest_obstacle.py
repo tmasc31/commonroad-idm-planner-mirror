@@ -1,19 +1,13 @@
-from typing import Union, Tuple
 from dataclasses import dataclass
 
 import numpy as np
 from scipy.spatial.kdtree import KDTree
 
-from commonroad.planning.planning_problem import PlanningProblem
-from commonroad.scenario.obstacle import DynamicObstacle
-from commonroad.scenario.scenario import Scenario
-from commonroad_route_planner.reference_path import ReferencePath
+# third party
 from shapely.geometry.linestring import LineString
 
-# own code
-from commonroad_idm_planner.base_planner import BasePlanner
-from commonroad_idm_planner.configuration.planner_config import IDMConfig
-from commonroad_idm_planner.idm_trajectory import IDMTrajectory, IDMState
+# commonroad
+from commonroad.scenario.scenario import Scenario
 
 
 @dataclass
@@ -25,6 +19,7 @@ class ClosestObstacleInfo:
     :param time_step: time step at which leading obstacle enters reference path
     :param distance: distance to leading obstacle at time step
     """
+
     exist: bool
     obstacle_id: int
     time_step: int
@@ -32,12 +27,12 @@ class ClosestObstacleInfo:
 
 
 def get_closest_obstacle_front_on_reference_path(
-        scenario: Scenario,
-        reference_path: np.ndarray,
-        path_length_per_point: np.ndarray,
-        current_position: np.ndarray,
-        time_step_start: int,
-        time_step_end: int
+    scenario: Scenario,
+    reference_path: np.ndarray,
+    path_length_per_point: np.ndarray,
+    current_position: np.ndarray,
+    time_step_start: int,
+    time_step_end: int,
 ) -> ClosestObstacleInfo:
     """
     Gets closest leading vehicle in front of ego vehicle on reference path
@@ -63,24 +58,32 @@ def get_closest_obstacle_front_on_reference_path(
 
         # TODO: consider actual distances, shapes
         for obstacle in scenario.dynamic_obstacles:
-            for idx in range(time_step_start, min(time_idx, time_step_end, obstacle.prediction.final_time_step) + 1):
-                _, idx_obst = kdtree.query(obstacle.occupancy_at_time(time_step=idx).shape.center)
-                distance_current = path_length_per_point[idx_obst] - path_length_per_point[idx_ego]
+            for idx in range(
+                time_step_start,
+                min(time_idx, time_step_end, obstacle.prediction.final_time_step) + 1,
+            ):
+                _, idx_obst = kdtree.query(
+                    obstacle.occupancy_at_time(time_step=idx).shape.center
+                )
+                distance_current = (
+                    path_length_per_point[idx_obst] - path_length_per_point[idx_ego]
+                )
                 if (
-                        obstacle.occupancy_at_time(time_step=idx).shape.shapely_object.intersects(shapely_polyline)
-                        and distance_current < distance
-                        and distance_current >= 0
+                    obstacle.occupancy_at_time(
+                        time_step=idx
+                    ).shape.shapely_object.intersects(shapely_polyline)
+                    and distance_current < distance
+                    and distance_current >= 0
                 ):
                     time_idx = idx
                     exists = True
                     dyn_id = obstacle.obstacle_id
-                    _, idx_obst = kdtree.query(obstacle.occupancy_at_time(time_step=idx).shape.center)
+                    _, idx_obst = kdtree.query(
+                        obstacle.occupancy_at_time(time_step=idx).shape.center
+                    )
                     distance = distance_current
                     break
 
     return ClosestObstacleInfo(
-        exist=exists,
-        obstacle_id=dyn_id,
-        time_step=time_idx,
-        distance=distance
+        exist=exists, obstacle_id=dyn_id, time_step=time_idx, distance=distance
     )

@@ -13,8 +13,7 @@ from typing import Tuple
 
 
 def get_goal_idx(
-        goal_region: GoalRegion,
-        reference_path: np.ndarray
+    goal_region: GoalRegion, reference_path: np.ndarray
 ) -> Tuple[bool, int]:
     """
     get idx of point on reference path closest to center of (first) goal state
@@ -25,7 +24,6 @@ def get_goal_idx(
     has_goal: bool = True
     goal_idx: int = None
     kd_tree: KDTree = KDTree(reference_path)
-
 
     if not hasattr(goal_region.state_list[0], "position"):
         has_goal = False
@@ -38,26 +36,15 @@ def get_goal_idx(
         elif hasattr(goal_region.state_list[0].position, "shapes"):
             goal_position = goal_region.state_list[0].position.shapes[0].center
         else:
-            raise NotImplementedError(f"Goal state description not used")
+            raise NotImplementedError("Goal state description not used")
 
         _, goal_idx = kd_tree.query(goal_position)
 
     return has_goal, goal_idx
 
 
-
-
-
-
-
-
-
-
-
-
 def sanity_check_planning_problem(
-        planning_problem: PlanningProblem,
-        time_threshold: int = 50
+    planning_problem: PlanningProblem, time_threshold: int = 50
 ) -> bool:
     """
     Checks some common mistakes in planning problem description
@@ -70,7 +57,9 @@ def sanity_check_planning_problem(
     sane: bool = True
 
     if not hasattr(planning_problem.goal.state_list[0], "position"):
-        logger.debug(f"planning problem {planning_problem.planning_problem_id} does not have a goal position")
+        logger.debug(
+            f"planning problem {planning_problem.planning_problem_id} does not have a goal position"
+        )
         sane = False
     else:
         pass
@@ -88,11 +77,3 @@ def sanity_check_planning_problem(
         pass
 
     return sane
-
-
-
-
-
-
-
-

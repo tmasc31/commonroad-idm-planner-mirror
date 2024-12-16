@@ -3,8 +3,7 @@ import warnings
 
 import numpy as np
 
-from typing import Dict, Optional, Union, List, Tuple
-
+# commonroad
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
 from commonroad.scenario.scenario import Scenario
@@ -14,8 +13,14 @@ from commonroad.scenario.obstacle import TrajectoryPrediction
 from commonroad.geometry.shape import Rectangle
 from commonroad_dc.pycrcc import CollisionChecker, TimeVariantCollisionObject, RectOBB
 
-from commonroad_idm_planner.util.collision.collision_checks import colliding_obstacles_id_at_step
+# own code base
+from commonroad_idm_planner.util.collision.collision_checks import (
+    colliding_obstacles_id_at_step,
+)
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
+
+# typing
+from typing import Dict, Union, List
 
 
 @dataclass
@@ -28,6 +33,7 @@ class IDMState:
     :param time_step: time step
     :param sanity: sanity
     """
+
     position: np.ndarray
     velocity: float
     acceleration: float
@@ -53,7 +59,7 @@ class IDMState:
             orientation=self.orientation,
             yaw_rate=0,
             slip_angle=0,
-            time_step=self.time_step
+            time_step=self.time_step,
         )
 
     def to_cr_initial_state(self) -> InitialState:
@@ -68,7 +74,7 @@ class IDMState:
             orientation=self.orientation,
             yaw_rate=0,
             slip_angle=0,
-            time_step=self.time_step
+            time_step=self.time_step,
         )
 
     def __str__(self):
@@ -78,14 +84,14 @@ class IDMState:
             f"  position={self.position} \n"
             f"  velocity={self.velocity} \n"
             f"  acceleration={self.acceleration} \n"
-            )
-
+        )
 
 
 class IDMTrajectory:
     """
     IDM Trajectory
     """
+
     def __init__(self) -> None:
         """
         IDM Trajectory
@@ -97,14 +103,18 @@ class IDMTrajectory:
         """
         :return: initial state of idm trajectory
         """
-        return self._state_dict[min(self._state_dict.keys())] if self._state_dict else None
+        return (
+            self._state_dict[min(self._state_dict.keys())] if self._state_dict else None
+        )
 
     @property
     def final_state(self) -> Union[IDMState, None]:
         """
         :return: final state of idm trajectory
         """
-        return self._state_dict[max(self._state_dict.keys())] if self._state_dict else None
+        return (
+            self._state_dict[max(self._state_dict.keys())] if self._state_dict else None
+        )
 
     @property
     def num_time_steps(self) -> int:
@@ -127,15 +137,16 @@ class IDMTrajectory:
 
     @property
     def current_state(self) -> Union[IDMState, None]:
-        return self._state_dict[max(self._state_dict.keys())] if self._state_dict else None
+        return (
+            self._state_dict[max(self._state_dict.keys())] if self._state_dict else None
+        )
 
     @property
     def steps(self) -> Union[List[int], None]:
         return self._state_dict.keys() if self._state_dict else None
 
     def add_initial_state_from_planning_problem(
-            self,
-            planning_problem: PlanningProblem
+        self, planning_problem: PlanningProblem
     ) -> None:
         """
         Adds initial state to trajectory from planning problem
@@ -146,29 +157,24 @@ class IDMTrajectory:
             velocity=planning_problem.initial_state.velocity,
             acceleration=planning_problem.initial_state.acceleration,
             orientation=planning_problem.initial_state.orientation,
-            time_step=planning_problem.initial_state.time_step
+            time_step=planning_problem.initial_state.time_step,
         )
         self._state_dict[idm_state.time_step] = idm_state
 
-    def add_idm_state(
-            self,
-            idm_state: IDMState
-    ) -> None:
+    def add_idm_state(self, idm_state: IDMState) -> None:
         """
         add idm state
         :param idm_state: idm state
         """
         if idm_state.time_step in self._state_dict.keys():
-            raise KeyError(f"state dict already contains an entry for time step {idm_state.time_step}")
+            raise KeyError(
+                f"state dict already contains an entry for time step {idm_state.time_step}"
+            )
         else:
             self._state_dict[idm_state.time_step] = idm_state
             self._state_dict = dict(sorted(self._state_dict.items()))
 
-
-    def remove_idm_state(
-            self,
-            idm_state: IDMState
-    ) -> None:
+    def remove_idm_state(self, idm_state: IDMState) -> None:
         """
         Remove an idm state
         :param idm_state: idm state
@@ -179,10 +185,7 @@ class IDMTrajectory:
             self._state_dict.pop(idm_state.time_step)
             self._state_dict = dict(sorted(self._state_dict.items()))
 
-    def remove_all_states_later_than_state(
-            self,
-            idm_state: IDMState
-    ) -> None:
+    def remove_all_states_later_than_state(self, idm_state: IDMState) -> None:
         """
         Remove all states later than given state
         :param idm_state: last state that should be kept
@@ -192,10 +195,7 @@ class IDMTrajectory:
             self.remove_idm_state(state)
 
     def to_cr_dynamic_obstacle(
-            self,
-            vehicle_width: float,
-            vehicle_length: float,
-            vehicle_id: int
+        self, vehicle_width: float, vehicle_length: float, vehicle_id: int
     ) -> DynamicObstacle:
         """
         Converts trajectory cr dynamic obstacle for plotting
@@ -206,19 +206,20 @@ class IDMTrajectory:
         """
 
         if not self._state_dict:
-            raise ValueError(f"State dict is empty")
+            raise ValueError("State dict is empty")
 
         else:
             # convert to CR obstacle
             initial_state: InitialState = self.initial_state.to_cr_initial_state()
-            state_list: List[CustomState] = [state.to_cr_custom_state() for state in self._state_dict.values()]
+            state_list: List[CustomState] = [
+                state.to_cr_custom_state() for state in self._state_dict.values()
+            ]
 
             cr_trajectory = Trajectory(state_list[0].time_step, state_list)
             shape = Rectangle(width=vehicle_width, length=vehicle_length)
 
             trajectory_prediction = TrajectoryPrediction(
-                trajectory=cr_trajectory,
-                shape=shape
+                trajectory=cr_trajectory, shape=shape
             )
             # obstacle generation
             return DynamicObstacle(
@@ -229,13 +230,12 @@ class IDMTrajectory:
                 prediction=trajectory_prediction,
             )
 
-
     def check_collision(
-            self,
-            collision_checker: CollisionChecker,
-            scenario: Scenario,
-            vehicle_width: float,
-            vehicle_length: float
+        self,
+        collision_checker: CollisionChecker,
+        scenario: Scenario,
+        vehicle_width: float,
+        vehicle_length: float,
     ) -> CollisionStatus:
         """
         Checks collision and returns true if so
@@ -260,7 +260,7 @@ class IDMTrajectory:
                 half_width,
                 state.orientation,
                 state.position[0],
-                state.position[1]
+                state.position[1],
             )
             ego.append_obstacle(occupancy)
             if collision_checker.collide(ego):
@@ -279,19 +279,11 @@ class IDMTrajectory:
                 ego_position=ego_position,
                 ego_orientation=ego_orientation,
                 ego_width=vehicle_width,
-                ego_length=vehicle_length
+                ego_length=vehicle_length,
             )
-
 
         return CollisionStatus(
             collision_detected=collide_flag,
             time_step=collision_step,
-            obstacle_ids=colliding_obstacles
+            obstacle_ids=colliding_obstacles,
         )
-
-
-
-
-
-
-
