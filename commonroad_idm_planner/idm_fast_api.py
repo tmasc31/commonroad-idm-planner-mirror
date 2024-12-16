@@ -1,0 +1,183 @@
+import os.path
+from pathlib import Path
+
+from commonroad.common.file_reader import CommonRoadFileReader
+from commonroad.planning.planning_problem import PlanningProblem
+from commonroad.scenario.scenario import Scenario
+from commonroad_route_planner.reference_path import ReferencePath
+from commonroad_route_planner.fast_api.fast_api import generate_reference_path_from_lanelet_network_and_planning_problem
+
+from commonroad_idm_planner.configuration.planner_config import IDMConfig, IDMConfigFactory
+
+
+# typing
+from typing import Union, Optional
+
+from commonroad_idm_planner.idm_planner import IDMPlanner
+from commonroad_idm_planner.idm_trajectory import IDMTrajectory
+from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
+from commonroad_idm_planner.util.pp_util import PlanningProblemFactory
+from commonroad_idm_planner.util.visualization.visualize_scenario import visualize_idm_trajectory, make_gif
+from commonroad_idm_planner.util.visualization.visualize_physics import visualize_physics
+
+def solve_planning_problem_and_get_trajectory(
+    scenario: Scenario,
+    planning_problem: PlanningProblem,
+    planning_cycle_max: int = 6,
+) -> IDMTrajectory:
+    """
+    Solves planning problem and plots results
+    :param scenario: cr scenario
+    :param planning_problem: cr planning problem
+    :param planning_cycle_max: max number of planning cycles
+    :return: IDM Trajectory over scenario
+    """
+    return solve_planning_problem_and_plot_results(
+        scenario=scenario,
+        planning_problem=planning_problem,
+        planning_cycle_max=planning_cycle_max,
+        no_plots=True,
+        save_path=None
+    ).trajectory_over_scenario
+
+
+
+
+def solve_planning_problem(
+    scenario: Scenario,
+    planning_problem: PlanningProblem,
+    planning_cycle_max: int = 10,
+) -> IDMPlanner:
+    """
+    Solves planning problem and plots results
+    :param scenario: cr scenario
+    :param planning_problem: cr planning problem
+    :param planning_cycle_max: max number of planning cycles
+    :return: IDM Planner
+    """
+    return solve_planning_problem_and_plot_results(
+        scenario=scenario,
+        planning_problem=planning_problem,
+        planning_cycle_max=planning_cycle_max,
+        no_plots=True,
+        save_path=None
+    )
+
+
+def solve_planning_problem_and_plot_results(
+    scenario: Scenario,
+    planning_problem: PlanningProblem,
+    planning_cycle_max: int = 10,
+    save_path: Optional[Union[str, Path]] = None,
+    no_plots: bool = False,
+    create_gif: bool = True
+) -> IDMPlanner:
+    """
+    Solves planning problem and plots results
+    :param scenario: cr scenario
+    :param planning_problem: cr planning problem
+    :param planning_cycle_max: max number of planning cycles
+    :param save_path: path to save stuff to
+    :param no_plots: if True, not plots are created
+    :param create_gif: if True, makes gif. Needs .png to exist in dir. Does not work in ci
+    :return: IDM Planner
+    """
+
+    pp_factory: PlanningProblemFactory = PlanningProblemFactory()
+
+    config: IDMConfig = IDMConfigFactory().generate_default_config()
+
+    reference_path: ReferencePath = generate_reference_path_from_lanelet_network_and_planning_problem(
+        lanelet_network=scenario.lanelet_network,
+        planning_problem=planning_problem
+    )
+
+    idm_planner = IDMPlanner(
+        scenario=scenario,
+        planning_problem=planning_problem,
+        config=config,
+        reference_path=reference_path
+    )
+
+    trajectory_one_cycle: IDMTrajectory = idm_planner.plan()
+
+    collision_status: CollisionStatus = idm_planner.check_collision()
+    if collision_status.collision_detected:
+        idm_planner.logger.info(f"{collision_status}")
+
+    cnt: int = 0
+    while not idm_planner.is_goal_reached and cnt < planning_cycle_max:
+        new_pp: PlanningProblem = pp_factory.planning_problem_from_idm_state(
+            idm_state=trajectory_one_cycle.final_state,
+            goal_region=planning_problem.goal,
+            planning_problem_id=planning_problem.planning_problem_id + 20000 + cnt
+        )
+
+        new_rp: ReferencePath = generate_reference_path_from_lanelet_network_and_planning_problem(
+            lanelet_network=scenario.lanelet_network,
+            planning_problem=new_pp
+        )
+
+        trajectory_one_cycle: IDMTrajectory = idm_planner.re_plan(
+            planning_problem=new_pp,
+            reference_path=new_rp
+        )
+
+        collision_status: CollisionStatus = idm_planner.check_collision()
+
+        if collision_status.collision_detected:
+            idm_planner.logger.info(f"{collision_status}")
+
+        if idm_planner.is_goal_reached == True:
+            idm_planner.logger.info(
+                f"Goal is reached:  \n"
+                f"  planner goal state: {idm_planner.goal_state} \n"
+            )
+            # prune scenario trajectory so last state is goal state
+            idm_planner.prune_scenario_trajectory()
+            break
+
+        cnt += 1
+
+    if save_path is not None:
+        save_path = os.path.join(save_path, str(scenario.scenario_id))
+        save_path_physics = os.path.join(save_path, str(scenario.scenario_id), "physics")
+    else:
+        save_path = None
+        save_path_physics = None
+
+    if not no_plots:
+        visualize_idm_trajectory(
+            scenario=scenario,
+            planning_problem=planning_problem,
+            reference_path=reference_path,
+            idm_trajectory=idm_planner.trajectory_over_scenario,
+            idm_config=config,
+            save_img=True if save_path is not None else False,
+            save_path=save_path
+        )
+
+
+        if create_gif:
+            make_gif(
+                path_to_img_dir=save_path,
+                scenario_name=str(scenario.scenario_id),
+                num_imgs=idm_planner.trajectory_over_scenario.num_time_steps
+            )
+
+        visualize_physics(
+            idm_trajectory=idm_planner.trajectory_over_scenario,
+            idm_config=config,
+            save_img=True if save_path is not None else False,
+            delta_t=scenario.dt,
+            save_path=save_path_physics
+        )
+
+    return idm_planner
+
+
+
+
+
+
+

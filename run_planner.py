@@ -1,4 +1,3 @@
-
 import os.path
 from pathlib import Path
 
@@ -54,36 +53,38 @@ def main(
     if collision_status.collision_detected:
         idm_planner.logger.info(f"{collision_status}")
 
-    for replan_cycle_idx in range(6):
-        new_pp: PlanningProblem = pp_factory.planning_problem_from_idm_state(
-            idm_state=trajectory_one_cycle.final_state,
-            goal_region=planning_problem.goal,
-            planning_problem_id=planning_problem.planning_problem_id + 20000 + replan_cycle_idx
-        )
 
-        new_rp: ReferencePath = generate_reference_path_from_lanelet_network_and_planning_problem(
-            lanelet_network=scenario.lanelet_network,
-            planning_problem=new_pp
-        )
-
-        trajectory_one_cycle: IDMTrajectory = idm_planner.re_plan(
-            planning_problem=new_pp,
-            reference_path=new_rp
-        )
-
-        collision_status: CollisionStatus = idm_planner.check_collision()
-
-        if collision_status.collision_detected:
-            idm_planner.logger.info(f"{collision_status}")
-
-        if idm_planner.is_goal_reached == True:
-            idm_planner.logger.info(
-                f"Goal is reached:  \n"
-                f"  planner goal state: {idm_planner.goal_state} \n"
+    if not idm_planner.is_goal_reached:
+        for replan_cycle_idx in range(6):
+            new_pp: PlanningProblem = pp_factory.planning_problem_from_idm_state(
+                idm_state=trajectory_one_cycle.final_state,
+                goal_region=planning_problem.goal,
+                planning_problem_id=planning_problem.planning_problem_id + 20000 + replan_cycle_idx
             )
-            # prune scenario trajectory so last state is goal state
-            idm_planner.prune_scenario_trajectory()
-            break
+
+            new_rp: ReferencePath = generate_reference_path_from_lanelet_network_and_planning_problem(
+                lanelet_network=scenario.lanelet_network,
+                planning_problem=new_pp
+            )
+
+            trajectory_one_cycle: IDMTrajectory = idm_planner.re_plan(
+                planning_problem=new_pp,
+                reference_path=new_rp
+            )
+
+            collision_status: CollisionStatus = idm_planner.check_collision()
+
+            if collision_status.collision_detected:
+                idm_planner.logger.info(f"{collision_status}")
+
+            if idm_planner.is_goal_reached == True:
+                idm_planner.logger.info(
+                    f"Goal is reached:  \n"
+                    f"  planner goal state: {idm_planner.goal_state} \n"
+                )
+                # prune scenario trajectory so last state is goal state
+                idm_planner.prune_scenario_trajectory()
+                break
 
 
     if show_plots:
