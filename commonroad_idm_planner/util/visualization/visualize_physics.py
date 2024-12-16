@@ -22,6 +22,17 @@ def visualize_physics(
     save_img: bool = False,
     save_path: Union[str, Path] = None,
 ) -> None:
+    """
+    Visualizes physical properties of planner, such as velocity, acceleration and jerk
+    :param idm_trajectory: idm trajectory
+    :param idm_config: idm config
+    :param delta_t: time-step size
+    :param threshold_plot_v_max: v_max threshold
+    :param threshold_plot_acc_max: accel threshold
+    :param threshold_plot_decel_max: decel threshold
+    :param save_img: if True, image is not displayed but saved to save_path
+    :param save_path: path to save images to
+    """
 
     visualize_velocity_over_time(
         idm_trajectory=idm_trajectory,

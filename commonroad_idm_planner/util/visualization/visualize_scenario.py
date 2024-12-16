@@ -35,6 +35,17 @@ def visualize_idm_trajectory(
     save_img: bool = False,
     save_path: Union[str, Path] = None,
 ) -> None:
+    """
+    Visualizes IDM Trajectory
+    :param scenario: cr scenario
+    :param planning_problem: cr planning problem
+    :param reference_path: cr reference path
+    :param idm_trajectory: idm trajectory
+    :param idm_config: idm config
+    :param size_x: size of fig
+    :param save_img: if True, image is not displayed but saved
+    :param save_path: path image is saved to if save_img
+    """
     for step in idm_trajectory.steps:
         plt.cla()
 
