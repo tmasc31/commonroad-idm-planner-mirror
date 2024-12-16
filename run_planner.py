@@ -15,6 +15,7 @@ from typing import Union
 
 from commonroad_idm_planner.idm_planner import IDMPlanner
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
+from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
 from commonroad_idm_planner.util.pp_util import PlanningProblemFactory
 from commonroad_idm_planner.util.visualization.visualize_scenario import visualize_idm_trajectory, make_gif
 from commonroad_idm_planner.util.visualization.visualize_physics import visualize_physics
@@ -49,7 +50,9 @@ def main(
 
     trajectory_one_cycle: IDMTrajectory = idm_planner.plan()
 
-    collision: bool = idm_planner.check_collision()
+    collision_status: CollisionStatus = idm_planner.check_collision()
+    if collision_status.collision_detected:
+        idm_planner.logger.info(f"{collision_status}")
 
     for replan_cycle_idx in range(6):
         new_pp: PlanningProblem = pp_factory.planning_problem_from_idm_state(
@@ -68,7 +71,10 @@ def main(
             reference_path=new_rp
         )
 
-        collision: bool = idm_planner.check_collision()
+        collision_status: CollisionStatus = idm_planner.check_collision()
+
+        if collision_status.collision_detected:
+            idm_planner.logger.info(f"{collision_status}")
 
         if idm_planner.is_goal_reached == True:
             idm_planner.logger.info(

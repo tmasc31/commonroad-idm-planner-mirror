@@ -7,11 +7,15 @@ from typing import Dict, Optional, Union, List, Tuple
 
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
+from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.state import CustomState, InitialState
 from commonroad.scenario.trajectory import Trajectory
 from commonroad.scenario.obstacle import TrajectoryPrediction
 from commonroad.geometry.shape import Rectangle
 from commonroad_dc.pycrcc import CollisionChecker, TimeVariantCollisionObject, RectOBB
+
+from commonroad_idm_planner.util.collision.collision_checks import colliding_obstacles_id_at_step
+from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
 
 
 @dataclass
@@ -213,9 +217,10 @@ class IDMTrajectory:
     def check_collision(
             self,
             collision_checker: CollisionChecker,
+            scenario: Scenario,
             vehicle_width: float,
             vehicle_length: float
-    ) -> Tuple[bool, Union[int, None]]:
+    ) -> CollisionStatus:
         """
         Checks collision and returns true if so
         :param collision_checker: cr collision checker
@@ -227,32 +232,50 @@ class IDMTrajectory:
         half_width: float = vehicle_width / 2
         collide_flag: bool = False
         collision_step: int = None
+        colliding_obstacles: List[int] = None
+        ego_orientation: float = None
+        ego_position: float = None
 
         for step, state in self._state_dict.items():
             # check each pose for collisions
-            for i in range(state.position.shape[0]):
-                ego = TimeVariantCollisionObject(state.time_step + step)
-                occupancy = RectOBB(
-                    half_width,
-                    half_length,
-                    state.orientation,
-                    state.position[0],
-                    state.position[1]
-                )
-                ego.append_obstacle(occupancy)
-                if collision_checker.collide(ego):
-                    collide_flag = True
-                    collision_step = step
-                    break
-                else:
-                    pass
-
-            if collide_flag:
+            ego = TimeVariantCollisionObject(state.time_step)
+            occupancy = RectOBB(
+                half_length,
+                half_width,
+                state.orientation,
+                state.position[0],
+                state.position[1]
+            )
+            ego.append_obstacle(occupancy)
+            if collision_checker.collide(ego):
+                collide_flag = True
+                collision_step = step
+                ego_orientation: float = state.orientation
+                ego_position: float = state.position
                 break
             else:
                 pass
 
+        if collide_flag:
+            colliding_obstacles = colliding_obstacles_id_at_step(
+                scenario=scenario,
+                step=collision_step,
+                ego_position=ego_position,
+                ego_orientation=ego_orientation,
+                ego_width=vehicle_width,
+                ego_length=vehicle_length
+            )
 
-        return collide_flag, collision_step
+
+        return CollisionStatus(
+            collision_detected=collide_flag,
+            time_step=collision_step,
+            obstacle_ids=colliding_obstacles
+        )
+
+
+
+
+
 
 

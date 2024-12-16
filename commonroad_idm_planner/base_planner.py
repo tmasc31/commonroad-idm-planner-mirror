@@ -9,7 +9,7 @@ from commonroad_dc.pycrcc import CollisionChecker
 # own code
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
-from commonroad_idm_planner.util.collision_checks import create_collision_checker, set_collions
+from commonroad_idm_planner.util.collision.collision_checks import create_collision_checker, set_collions
 from commonroad_idm_planner.util.pp_util import sanity_check_planning_problem
 
 

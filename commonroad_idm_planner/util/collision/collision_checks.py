@@ -1,6 +1,10 @@
 import sys
 
+from shapely import Polygon as ShapelyPolygon
+from shapely.affinity import translate, rotate
+
 import commonroad.geometry.shape
+import numpy as np
 from commonroad.geometry.shape import Shape
 from commonroad_dc.boundary.boundary import create_road_boundary_obstacle
 from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch import create_collision_object
@@ -129,6 +133,44 @@ def set_collions(
 
 
 
+def colliding_obstacles_id_at_step(
+        scenario: Scenario,
+        step: int,
+        ego_position: np.ndarray,
+        ego_orientation: float,
+        ego_width: float,
+        ego_length: float,
+        fast_check_radius: float = 10.0
+) -> List[int]:
 
+    coll_obs_ids: List[int] = list()
+    l_half = ego_length / 2
+    w_half = ego_width / 2
+
+    # centered polygon around zero
+    ego_shapely: ShapelyPolygon = ShapelyPolygon(
+        ((-l_half, -w_half), (-l_half, w_half), (l_half, w_half), (l_half, -w_half))
+    )
+
+    # move ego polygon to position and orientation
+    ego_shapely: ShapelyPolygon = translate(ego_shapely, ego_position[0], ego_position[1])
+    ego_shapely: ShapelyPolygon = rotate(ego_shapely, ego_orientation, (ego_position[0], ego_position[1]))
+
+    dyn_obs_ids_at_step = scenario.obstacle_states_at_time_step(time_step=step).keys()
+    obs_at_step = [scenario.obstacle_by_id(obs_id) for obs_id in dyn_obs_ids_at_step]
+
+
+    # two stage collision check
+    for obs in obs_at_step:
+        if np.linalg.norm(obs.state_at_time(step).position - ego_position) < fast_check_radius:
+            a = obs.occupancy_at_time(time_step=step).shape.shapely_object
+            if obs.occupancy_at_time(time_step=step).shape.shapely_object.intersects(ego_shapely):
+                coll_obs_ids.append(obs.obstacle_id)
+            else:
+                pass
+        else:
+            pass
+
+    return coll_obs_ids
 
 

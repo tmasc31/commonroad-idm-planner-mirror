@@ -22,6 +22,7 @@ from commonroad_idm_planner.base_planner import BasePlanner
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory, IDMState
 from commonroad_idm_planner.util.closest_obstacle import get_closest_obstacle_front_on_reference_path, ClosestObstacleInfo
+from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
 from commonroad_idm_planner.util.goal_util import get_goal_idx
 from commonroad_idm_planner.util.pp_util import sanity_check_planning_problem
 
@@ -207,25 +208,26 @@ class IDMPlanner(BasePlanner):
     def check_collision(
             self,
             one_cycle: bool = True
-    ) -> bool:
+    ) -> CollisionStatus:
         """
         :param one_cycle: if true, trajectory of this planning cycle is checked, else entire scenario trajectory
         :return: True if collision occured
         """
         relevant_trajectory = self._trajectory_one_planning_cycle if one_cycle else self._trajectory_over_scenario
 
-        collision, collision_step = relevant_trajectory.check_collision(
+        collision_status: CollisionStatus = relevant_trajectory.check_collision(
             collision_checker=self._collision_checker,
+            scenario=self._scenario,
             vehicle_width=self._config.vehicle_width,
             vehicle_length=self._config.vehicle_length
         )
 
-        if collision:
-            self._logger.warning(f"Collision occured at step {collision_step}")
+        if collision_status.collision_detected:
+            self._logger.warning(f"Collision occured with collision status: \n{collision_status}")
         else:
             pass
 
-        return collision
+        return collision_status
 
 
     def _compute_follow_mode_for_one_time_step(
