@@ -51,7 +51,7 @@ class IDMPlanner(BasePlanner):
             scenario=scenario, planning_problem=planning_problem, config=config
         )
 
-        self._logger = logging.getLogger("cr_idm.imd_planner")
+        self._logger = logging.getLogger("cr_idm.idm_planner")
         self._logger.setLevel(logging_level)
 
         self._reference_path: ReferencePath = reference_path
