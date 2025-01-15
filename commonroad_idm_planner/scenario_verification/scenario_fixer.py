@@ -166,6 +166,7 @@ class ScenarioFixer:
         elif (
             scenario_problems.pp_has_collision_at_zero
             or scenario_problems.ln_has_misordered_centerline
+            or scenario_problems.sc_dyn_obstacle_without_sufficient_steps
         ):
             # problems that scenario fixer cannot fix
             scenario_fixer_report.unfixable_problems = True
