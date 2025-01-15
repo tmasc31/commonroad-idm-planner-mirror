@@ -1,7 +1,9 @@
 import os.path
 from pathlib import Path
+import logging
 
 # commonroad
+from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.scenario import Scenario
 from commonroad_route_planner.reference_path import ReferencePath
@@ -25,9 +27,18 @@ from commonroad_idm_planner.util.visualization.visualize_scenario import (
 from commonroad_idm_planner.util.visualization.visualize_physics import (
     visualize_physics,
 )
+from commonroad_idm_planner.scenario_verification.scenario_verifier import (
+    ScenarioVerifier,
+    ScenarioProblems,
+)
+from commonroad_idm_planner.scenario_verification.scenario_fixer import (
+    ScenarioFixerReport,
+    ScenarioFixer,
+)
+
 
 # typing
-from typing import Union, Optional
+from typing import Union, Optional, Tuple
 
 
 def solve_planning_problem_and_get_trajectory(
@@ -184,3 +195,79 @@ def solve_planning_problem_and_plot_results(
         )
 
     return idm_planner
+
+
+def verify_scenario_and_planning_problem(
+    scenario: Scenario, planning_problem: PlanningProblem
+) -> ScenarioProblems:
+    """
+    Verifies scenario and planning problem and returns scenario problem dataclass
+    :param scenario: cr scenario
+    :param planning_problem: cr planning problem
+    :return: scenario problems
+    """
+    logger = logging.getLogger("cr_idm.idm_fapi")
+
+    scenario_problems = ScenarioVerifier().check_scenario_and_planning_problem(
+        scenario=scenario, planning_problem=planning_problem
+    )
+
+    if not scenario_problems.no_problems:
+        logger.warning(
+            f"scenario {scenario.scenario_id} has problems! \n {scenario_problems}"
+        )
+
+    return scenario_problems
+
+
+def verify_scenario_xml(
+    path_to_xml: Union[Path, str],
+) -> ScenarioProblems:
+    """
+    Verifies scenario xml
+    :param path_to_xml: path to cr xml
+    :return: scenario problems
+    """
+
+    if (
+        not os.path.exists(path_to_xml)
+        or not os.path.isfile(path_to_xml)
+        or not os.path.isabs(path_to_xml)
+    ):
+        raise ValueError(f"f{path_to_xml} must be an absolute path to the scenario xml")
+    else:
+        pass
+
+    # load scenario
+    scenario, planning_problem_set = CommonRoadFileReader(path_to_xml).open()
+    planning_problem: PlanningProblem = list(
+        planning_problem_set.planning_problem_dict.values()
+    )[0]
+
+    return verify_scenario_and_planning_problem(
+        scenario=scenario, planning_problem=planning_problem
+    )
+
+
+def fix_scenario_and_save_adjusted_scenarios(
+    path_to_xml: Union[Path, str],
+    save_path: Union[Path, str],
+    save_scenario: bool = True,
+) -> Tuple[ScenarioFixerReport, ScenarioProblems]:
+    """
+    Fix scenario and save adjusted scenario
+    :param path_to_xml: path to load xml from
+    :param save_path: path to save adjusted xml to
+    :param save_scenario: if true,s ave scenario to xml
+    :return: Tuple of Scenario Fixer Report and Scenario Problem
+    """
+    logger = logging.getLogger("cr_idm.idm_fapi")
+    scenario_fixer: ScenarioFixer = ScenarioFixer()
+    scenario_fixer_report, scenario_problems = scenario_fixer.fix_scenario(
+        path_to_xml=path_to_xml, save_path_xml=save_path, save_scenario=save_scenario
+    )
+
+    if not scenario_problems.no_problems or not scenario_fixer_report.success:
+        logger.warning(
+            f"Could not fix scenario \n {scenario_fixer_report}\n {scenario_problems}"
+        )
