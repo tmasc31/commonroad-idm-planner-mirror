@@ -88,7 +88,18 @@ class ScenarioVerifier:
         min_velocity_interval_length: float = 1,
         min_time_interval_length: float = 5,
         angle_threshold: float = np.pi / 2,
+        standstill_vel_threshold: float = 0.3,
     ) -> None:
+        """
+        Verifies some properties of scenarios important for motion planning
+        :param min_scenario_steps_dyn: minimum time steps a scenario should have with existing dyn obs
+        :param vehicle_width: ego vehicle width
+        :param vehicle_length: ego vehicle length
+        :param min_velocity_interval_length: minimum length of velocity goal interval if not standstill
+        :param min_time_interval_length: minimum time interval length of scenario
+        :param angle_threshold: angle between to consecutive points of lanelet centerline for misaglinment
+        :param standstill_vel_threshold: if velocity interval, what upper bound is considered standstill
+        """
 
         self._min_scenario_steps_dyn: int = min_scenario_steps_dyn
         self._vehicle_width: float = vehicle_width
@@ -96,6 +107,7 @@ class ScenarioVerifier:
         self._min_velocity_intervall_length: float = min_velocity_interval_length
         self._min_time_interval_length: float = min_time_interval_length
         self._angle_threshold: float = angle_threshold
+        self._standstill_vel_threshold: float = standstill_vel_threshold
 
     def check_scenario_and_planning_problem(
         self, scenario: Scenario, planning_problem: PlanningProblem
@@ -123,7 +135,7 @@ class ScenarioVerifier:
 
         # check planning problem velocity intervall
         sp.pp_velocity_interval_too_short, sp.pp_velocity_interval_length = (
-            self.check_time_interval_of_planning_problem(
+            self.check_velocity_interval_of_planning_problem(
                 planning_problem=planning_problem
             )
         )
@@ -196,13 +208,14 @@ class ScenarioVerifier:
         problem: bool = False
         length: float = None
 
-        if isinstance(planning_problem.goal.state_list[0].time_step, Interval):
-            if (
-                planning_problem.goal.state_list[0].time_step.length
-                < self._min_time_interval_length
-            ):
-                problem = True
-                length = planning_problem.goal.state_list[0].time_step.length
+        if hasattr(planning_problem.goal.state_list[0], "time_step"):
+            if isinstance(planning_problem.goal.state_list[0].time_step, Interval):
+                if (
+                    planning_problem.goal.state_list[0].time_step.length
+                    < self._min_time_interval_length
+                ):
+                    problem = True
+                    length = planning_problem.goal.state_list[0].time_step.length
 
         return problem, length
 
@@ -210,20 +223,23 @@ class ScenarioVerifier:
         self, planning_problem: PlanningProblem
     ) -> Tuple[bool, Union[float, None]]:
         """
-        Check minimum length of velocity interval
+        Check minimum length of velocity interval and not standstill is required
         :param planning_problem: cr planning problem
         :return: Tuple(error, interval_length)
         """
         problem: bool = False
         length: float = None
 
-        if isinstance(planning_problem.goal.state_list[0].velocity, Interval):
-            if (
-                abs(planning_problem.goal.state_list[0].velocity.length)
-                < self._min_velocity_intervall_length
-            ):
-                problem = True
-                length = planning_problem.goal.state_list[0].velocity.length
+        if hasattr(planning_problem.goal.state_list[0], "velocity"):
+            if isinstance(planning_problem.goal.state_list[0].velocity, Interval):
+                if (
+                    abs(planning_problem.goal.state_list[0].velocity.length)
+                    < self._min_velocity_intervall_length
+                    and planning_problem.goal.state_list[0].velocity.end
+                    > self._standstill_vel_threshold
+                ):
+                    problem = True
+                    length = planning_problem.goal.state_list[0].velocity.length
 
         return problem, length
 
