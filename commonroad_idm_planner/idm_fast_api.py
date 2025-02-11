@@ -35,6 +35,7 @@ from commonroad_idm_planner.scenario_verification.scenario_fixer import (
     ScenarioFixerReport,
     ScenarioFixer,
 )
+from commonroad_idm_planner.idm_path import IDMPath, IDMPathFactory
 
 
 # typing
@@ -96,7 +97,7 @@ def solve_planning_problem_and_plot_results(
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
     :param planning_cycle_max: max number of planning cycles
-    :param save_path: path to save stuff to
+    :param save_path: idm_path to save stuff to
     :param no_plots: if True, not plots are created
     :param create_gif: if True, makes gif. Needs .png to exist in dir. Does not work in ci
     :return: IDM Planner
@@ -112,11 +113,17 @@ def solve_planning_problem_and_plot_results(
         )
     )
 
+    idm_path: (
+        IDMPath
+    ) = IDMPathFactory().generate_idm_path_from_cr_route_planner_reference_path(
+        cr_reference_path=reference_path
+    )
+
     idm_planner = IDMPlanner(
         scenario=scenario,
         planning_problem=planning_problem,
         config=config,
-        reference_path=reference_path,
+        idm_path=idm_path,
     )
 
     trajectory_one_cycle: IDMTrajectory = idm_planner.plan()
@@ -139,8 +146,14 @@ def solve_planning_problem_and_plot_results(
             )
         )
 
+        new_idm_path: (
+            IDMPath
+        ) = IDMPathFactory().generate_idm_path_from_cr_route_planner_reference_path(
+            cr_reference_path=new_rp
+        )
+
         trajectory_one_cycle: IDMTrajectory = idm_planner.re_plan(
-            planning_problem=new_pp, reference_path=new_rp
+            planning_problem=new_pp, idm_path=new_idm_path
         )
 
         collision_status: CollisionStatus = idm_planner.check_collision()
@@ -172,7 +185,7 @@ def solve_planning_problem_and_plot_results(
         visualize_idm_trajectory(
             scenario=scenario,
             planning_problem=planning_problem,
-            reference_path=reference_path,
+            idm_path=idm_path,
             idm_trajectory=idm_planner.trajectory_over_scenario,
             idm_config=config,
             save_img=True if save_path is not None else False,
@@ -225,7 +238,7 @@ def verify_scenario_xml(
 ) -> ScenarioProblems:
     """
     Verifies scenario xml
-    :param path_to_xml: path to cr xml
+    :param path_to_xml: idm_path to cr xml
     :return: scenario problems
     """
 
@@ -234,7 +247,9 @@ def verify_scenario_xml(
         or not os.path.isfile(path_to_xml)
         or not os.path.isabs(path_to_xml)
     ):
-        raise ValueError(f"f{path_to_xml} must be an absolute path to the scenario xml")
+        raise ValueError(
+            f"f{path_to_xml} must be an absolute idm_path to the scenario xml"
+        )
     else:
         pass
 
@@ -256,8 +271,8 @@ def fix_scenario_and_save_adjusted_scenarios(
 ) -> Tuple[ScenarioFixerReport, ScenarioProblems]:
     """
     Fix scenario and save adjusted scenario
-    :param path_to_xml: path to load xml from
-    :param save_path: path to save adjusted xml to
+    :param path_to_xml: idm_path to load xml from
+    :param save_path: idm_path to save adjusted xml to
     :param save_scenario: if true,s ave scenario to xml
     :return: Tuple of Scenario Fixer Report and Scenario Problem
     """

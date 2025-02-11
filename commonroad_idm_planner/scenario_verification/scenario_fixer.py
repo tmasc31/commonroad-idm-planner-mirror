@@ -119,8 +119,8 @@ class ScenarioFixer:
     ) -> Tuple[ScenarioFixerReport, ScenarioProblems]:
         """
         Fixes scenario and saves to new location
-        :param path_to_xml: path to xml
-        :param save_path_xml: path where fixed scenario should be saved
+        :param path_to_xml: idm_path to xml
+        :param save_path_xml: idm_path where fixed scenario should be saved
         :param planning_problem_idx: which planning problem to consider
         :param save_scenario: save adjusted scenario to xml file
         :return: Tuple[Scenario Fixer Report, Scenario Problems]
@@ -132,10 +132,10 @@ class ScenarioFixer:
             or not os.path.isabs(path_to_xml)
         ):
             self._logger.error(
-                f"f{path_to_xml} must be an absolute path to the scenario xml"
+                f"f{path_to_xml} must be an absolute idm_path to the scenario xml"
             )
             raise ValueError(
-                f"f{path_to_xml} must be an absolute path to the scenario xml"
+                f"f{path_to_xml} must be an absolute idm_path to the scenario xml"
             )
         else:
             pass

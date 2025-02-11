@@ -31,7 +31,7 @@ def visualize_physics(
     :param threshold_plot_acc_max: accel threshold
     :param threshold_plot_decel_max: decel threshold
     :param save_img: if True, image is not displayed but saved to save_path
-    :param save_path: path to save images to
+    :param save_path: idm_path to save images to
     """
 
     visualize_velocity_over_time(

@@ -73,7 +73,7 @@ def main(
             scenario=scenario,
             planning_problem=planning_problem,
             config=config,
-            reference_path=reference_path
+            idm_path=reference_path
         )
 
         trajectory_one_cycle: IDMTrajectory = idm_planner.plan()
@@ -99,7 +99,7 @@ def main(
 
             trajectory_one_cycle: IDMTrajectory = idm_planner.re_plan(
                 planning_problem=new_pp,
-                reference_path=new_rp
+                idm_path=new_rp
             )
 
             collision_status: CollisionStatus = idm_planner.check_collision()
@@ -142,7 +142,7 @@ def main(
             visualize_idm_trajectory(
                 scenario=scenario,
                 planning_problem=planning_problem,
-                reference_path=reference_path,
+                idm_path=reference_path,
                 idm_trajectory=idm_planner.trajectory_over_scenario,
                 idm_config=config,
                 save_img=save_img,

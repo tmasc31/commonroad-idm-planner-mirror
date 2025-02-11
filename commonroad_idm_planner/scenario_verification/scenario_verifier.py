@@ -303,3 +303,25 @@ class ScenarioVerifier:
             problem = True
 
         return problem, ids_collide
+
+    # TODO: Check if this is realy what causes problems
+    @staticmethod
+    def check_max_velocity_is_none(scenario: Scenario) -> Tuple[bool, List[int]]:
+        """
+        Check if there is a speed sign with value None
+        :param scenario: cr scenario
+        :return: Tuple(error, list_problematic_signs_ids)
+        """
+        problem: bool = False
+        problematic_signs_ids: List[int] = list()
+
+        for current_lanelet in scenario.lanelet_network.lanelets:
+            for ts_id in current_lanelet.traffic_signs:
+                ts = scenario.lanelet_network.find_traffic_sign_by_id(ts_id)
+                for ts_el in ts.traffic_sign_elements:
+                    if ts_el.traffic_sign_element_id.name == "MAX_SPEED":
+                        if ts_el.additional_values[0] is None:
+                            problem = True
+                            problematic_signs_ids.append(ts_el.traffic_sign_element_id)
+
+        return problem, problematic_signs_ids
