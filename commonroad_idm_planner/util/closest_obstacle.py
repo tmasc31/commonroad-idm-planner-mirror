@@ -16,7 +16,7 @@ class ClosestObstacleInfo:
     Info on closest obstacle
     :param exist: True, if leading obstacle exists
     :param obstacle_id: ID of leading obstacle or None
-    :param time_step: time step at which leading obstacle enters reference path
+    :param time_step: time step at which leading obstacle enters reference idm_path
     :param distance: distance to leading obstacle at time step
     """
 
@@ -26,7 +26,7 @@ class ClosestObstacleInfo:
     distance: float
 
 
-def get_closest_obstacle_front_on_reference_path(
+def get_closest_obstacle_front_on_idm_path(
     scenario: Scenario,
     reference_path: np.ndarray,
     path_length_per_point: np.ndarray,
@@ -35,7 +35,7 @@ def get_closest_obstacle_front_on_reference_path(
     time_step_end: int,
 ) -> ClosestObstacleInfo:
     """
-    Gets closest leading vehicle in front of ego vehicle on reference path
+    Gets closest leading vehicle in front of ego vehicle on reference idm_path
     :param scenario: cr scenario
     :param reference_path: (n,2) np.ndarray of cartesian points
     :param path_length_per_point: arc

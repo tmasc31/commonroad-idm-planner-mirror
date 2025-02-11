@@ -8,14 +8,14 @@ from scipy.spatial.kdtree import KDTree
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.obstacle import DynamicObstacle
 from commonroad.scenario.scenario import Scenario
-from commonroad_route_planner.reference_path import ReferencePath
 
 # own code
 from commonroad_idm_planner.base_planner import BasePlanner
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
+from commonroad_idm_planner.idm_path import IDMPath
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory, IDMState
 from commonroad_idm_planner.util.closest_obstacle import (
-    get_closest_obstacle_front_on_reference_path,
+    get_closest_obstacle_front_on_idm_path,
     ClosestObstacleInfo,
 )
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
@@ -36,7 +36,7 @@ class IDMPlanner(BasePlanner):
         scenario: Scenario,
         planning_problem: PlanningProblem,
         config: IDMConfig,
-        reference_path: ReferencePath,
+        idm_path: IDMPath,
         logging_level: int = logging.INFO,
     ) -> None:
         """
@@ -44,7 +44,7 @@ class IDMPlanner(BasePlanner):
         :param scenario: cr scenario
         :param planning_problem: cr planning problem
         :param config: idm config
-        :param reference_path: cr reference path
+        :param idm_path: idm path
         """
 
         super().__init__(
@@ -54,7 +54,7 @@ class IDMPlanner(BasePlanner):
         self._logger = logging.getLogger("cr_idm.idm_planner")
         self._logger.setLevel(logging_level)
 
-        self._reference_path: ReferencePath = reference_path
+        self._idm_path: IDMPath = idm_path
         self._trajectory_one_planning_cycle: IDMTrajectory = IDMTrajectory()
         self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(
             planning_problem=self._planning_problem
@@ -117,10 +117,10 @@ class IDMPlanner(BasePlanner):
         :return: cr IDM Trajectory for one planning cycle
         """
         closest_obstacle_info: ClosestObstacleInfo = (
-            get_closest_obstacle_front_on_reference_path(
+            get_closest_obstacle_front_on_idm_path(
                 scenario=self._scenario,
-                reference_path=self._reference_path.reference_path,
-                path_length_per_point=self._reference_path.path_length_per_point,
+                reference_path=self._idm_path.reference_path,
+                path_length_per_point=self._idm_path.path_length_per_point,
                 current_position=self._trajectory_one_planning_cycle.current_state.position,
                 time_step_start=self._trajectory_one_planning_cycle.current_state.time_step,
                 time_step_end=self._trajectory_one_planning_cycle.current_state.time_step
@@ -158,18 +158,18 @@ class IDMPlanner(BasePlanner):
         return self._trajectory_one_planning_cycle
 
     def re_plan(
-        self, planning_problem: PlanningProblem, reference_path: ReferencePath
+        self, planning_problem: PlanningProblem, idm_path: IDMPath
     ) -> IDMTrajectory:
         """
-        Re-plans with no planning problem and new reference path
+        Re-plans with no planning problem and new reference idm_path
         :param planning_problem: cr planning problem
-        :param reference_path: cr reference path
+        :param idm_path: cr reference idm_path
         :return: cr IDM Trajectory for one planning cycle
         """
         self._planning_problem = planning_problem
         sanity_check_planning_problem(planning_problem=planning_problem)
 
-        self._reference_path = reference_path
+        self._idm_path = idm_path
         self._trajectory_one_planning_cycle = IDMTrajectory()
         self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(
             planning_problem=self._planning_problem
@@ -255,7 +255,7 @@ class IDMPlanner(BasePlanner):
             )
 
         # kdtree
-        kd_tree: KDTree = KDTree(self._reference_path.reference_path)
+        kd_tree: KDTree = KDTree(self._idm_path.reference_path)
 
         # current time step
         current_time_step: int = (
@@ -280,9 +280,9 @@ class IDMPlanner(BasePlanner):
             do_position: np.ndarray = do_state.position
             _, do_idx = kd_tree.query(do_position)
             relative_orientation = (
-                self._reference_path.path_orientation[do_idx] - do_state.orientation
+                self._idm_path.path_orientation[do_idx] - do_state.orientation
             )
-            x_alpha_minus_1: float = self._reference_path.path_length_per_point[do_idx]
+            x_alpha_minus_1: float = self._idm_path.path_length_per_point[do_idx]
             v_alpha_minus_1: float = do_state.velocity * math.cos(relative_orientation)
             l_alpha_minus_1: float = dyn_obs.obstacle_shape.length
 
@@ -298,12 +298,12 @@ class IDMPlanner(BasePlanner):
                 self._trajectory_one_planning_cycle.current_state.position
             )
             v_profile = float(self._velocity_profile[idx_start])
-            x_last = self._reference_path.path_length_per_point[idx_start]
+            x_last = self._idm_path.path_length_per_point[idx_start]
             v_last = self._trajectory_one_planning_cycle.current_state.velocity
 
             s_alpha = (
                 x_alpha_minus_1
-                - self._reference_path.path_length_per_point[idx_start]
+                - self._idm_path.path_length_per_point[idx_start]
                 - l_alpha_minus_1
             )
 
@@ -338,7 +338,7 @@ class IDMPlanner(BasePlanner):
 
                 s_alpha = (
                     x_alpha_minus_1
-                    - self._reference_path.path_length_per_point[idx_start]
+                    - self._idm_path.path_length_per_point[idx_start]
                     - l_alpha_minus_1
                 )
 
@@ -359,25 +359,25 @@ class IDMPlanner(BasePlanner):
                 self._logger.debug("Using velocity profile instead of idm")
                 # Assumption: calc next position with constant velocity but update acceleration and velocity afterward
                 x_alpha_current = (
-                    self._reference_path.path_length_per_point[idx_start]
+                    self._idm_path.path_length_per_point[idx_start]
                     + v_profile * step_length
                 )
                 arc_idx_new = np.argmin(
-                    np.abs(self._reference_path.path_length_per_point - x_alpha_current)
+                    np.abs(self._idm_path.path_length_per_point - x_alpha_current)
                 )
                 v_alpha_current = self._velocity_profile[arc_idx_new]
                 v_alpha_dot = (v_alpha_current - v_profile) / step_length
             else:
-                # move along refernce path with idm
+                # move along refernce idm_path with idm
                 arc_idx_new = np.argmin(
-                    np.abs(self._reference_path.path_length_per_point - x_alpha_current)
+                    np.abs(self._idm_path.path_length_per_point - x_alpha_current)
                 )
 
             idm_state = IDMState(
-                position=self._reference_path.reference_path[arc_idx_new],
+                position=self._idm_path.reference_path[arc_idx_new],
                 velocity=v_alpha_current,
                 acceleration=v_alpha_dot,
-                orientation=self._reference_path.path_orientation[arc_idx_new],
+                orientation=self._idm_path.path_orientation[arc_idx_new],
                 time_step=self._trajectory_one_planning_cycle.final_state.time_step + 1,
             )
 
@@ -392,11 +392,11 @@ class IDMPlanner(BasePlanner):
         :param sampling_time: length of sampling time step
         """
 
-        kd_tree: KDTree = KDTree(self._reference_path.reference_path)
+        kd_tree: KDTree = KDTree(self._idm_path.reference_path)
         _, idx_start = kd_tree.query(
             self._trajectory_one_planning_cycle.current_state.position
         )
-        x_last = self._reference_path.path_length_per_point[idx_start]
+        x_last = self._idm_path.path_length_per_point[idx_start]
         v_last = self._trajectory_one_planning_cycle.current_state.velocity
         v_profile = float(self._velocity_profile[idx_start])
 
@@ -429,25 +429,25 @@ class IDMPlanner(BasePlanner):
             self._logger.debug("Using velocity profile instead of idm")
             # Assumption: calc next position with constant velocity but update acceleration and velocity afterward
             x_alpha_current = (
-                self._reference_path.path_length_per_point[idx_start]
+                self._idm_path.path_length_per_point[idx_start]
                 + v_profile * step_length
             )
             arc_idx_new = np.argmin(
-                np.abs(self._reference_path.path_length_per_point - x_alpha_current)
+                np.abs(self._idm_path.path_length_per_point - x_alpha_current)
             )
             v_alpha_current = self._velocity_profile[arc_idx_new]
             v_alpha_dot = (v_alpha_current - v_profile) / step_length
         else:
-            # move along refernce path with idm
+            # move along refernce idm_path with idm
             arc_idx_new = np.argmin(
-                np.abs(self._reference_path.path_length_per_point - x_alpha_current)
+                np.abs(self._idm_path.path_length_per_point - x_alpha_current)
             )
 
         idm_state = IDMState(
-            position=self._reference_path.reference_path[arc_idx_new],
+            position=self._idm_path.reference_path[arc_idx_new],
             velocity=v_alpha_current,
             acceleration=v_alpha_dot,
-            orientation=self._reference_path.path_orientation[arc_idx_new],
+            orientation=self._idm_path.path_orientation[arc_idx_new],
             time_step=self._trajectory_one_planning_cycle.final_state.time_step + 1,
         )
 
@@ -471,8 +471,8 @@ class IDMPlanner(BasePlanner):
         Uses adapted velocity backward propagation from Velenis et al.
         """
         self._velocity_profile: np.ndarray = calc_velocity_profile(
-            reference_path=self._reference_path.reference_path,
-            arc=self._reference_path.path_length_per_point,
+            reference_path=self._idm_path.reference_path,
+            arc=self._idm_path.path_length_per_point,
             v_max=self._config.v_desired,
             decelaration_max=self._config.desired_deceleration,
             lanelet_network=self._scenario.lanelet_network,

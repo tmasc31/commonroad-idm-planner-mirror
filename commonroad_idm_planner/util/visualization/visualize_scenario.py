@@ -11,13 +11,13 @@ from PIL import Image
 
 # commonroad
 from commonroad.planning.planning_problem import PlanningProblem
-from commonroad_route_planner.reference_path import ReferencePath
 from commonroad.geometry.shape import Circle
 from commonroad.visualization.mp_renderer import MPRenderer
 from commonroad.scenario.scenario import Scenario
 
 # own code base
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
+from commonroad_idm_planner.idm_path import IDMPath
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
 
 
@@ -28,7 +28,7 @@ from typing import List, Union
 def visualize_idm_trajectory(
     scenario: Scenario,
     planning_problem: PlanningProblem,
-    reference_path: ReferencePath,
+    idm_path: IDMPath,
     idm_trajectory: IDMTrajectory,
     idm_config: IDMConfig,
     size_x: float = 10.0,
@@ -39,19 +39,19 @@ def visualize_idm_trajectory(
     Visualizes IDM Trajectory
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
-    :param reference_path: cr reference path
+    :param idm_path: cr idm path
     :param idm_trajectory: idm trajectory
     :param idm_config: idm config
     :param size_x: size of fig
     :param save_img: if True, image is not displayed but saved
-    :param save_path: path image is saved to if save_img
+    :param save_path: idm_path image is saved to if save_img
     """
     for step in idm_trajectory.steps:
         plt.cla()
 
-        # get plot limits from reference path
+        # get plot limits from reference idm_path
         plot_limits: List[float] = obtain_plot_limits_from_reference_path(
-            reference_path.reference_path, margin=20
+            idm_path.reference_path, margin=20
         )
         ratio_x_y = (plot_limits[1] - plot_limits[0]) / (
             plot_limits[3] - plot_limits[2]
@@ -69,10 +69,10 @@ def visualize_idm_trajectory(
         scenario.lanelet_network.draw(renderer)
         planning_problem.draw(renderer)
 
-        for idx in range(reference_path.reference_path.shape[0]):
+        for idx in range(idm_path.reference_path.shape[0]):
             draw_route_state(
                 renderer,
-                reference_point=reference_path.reference_path[idx],
+                reference_point=idm_path.reference_path[idx],
             )
 
         ego_vehicle = idm_trajectory.to_cr_dynamic_obstacle(
@@ -122,8 +122,8 @@ def obtain_plot_limits_from_reference_path(
     reference_path: np.ndarray, margin: float = 10.0
 ) -> List[int]:
     """
-    Obtrains plot limits from reference path
-    :param reference_path: reference path (2,) np.ndarray
+    Obtrains plot limits from reference idm_path
+    :param reference_path: reference idm_path (2,) np.ndarray
     :return: list [xmin, xmax, ymin, xmax] of plot limits
     """
     x_min = min(reference_path[:, 0])

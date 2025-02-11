@@ -28,5 +28,6 @@ nav:
       - "IDM Planner": api/idm_planner.md
       - "IDM Trajectory": api/idm_trajectory.md
       - "IDM Config": api/config.md
+      - "IDM Path": api/idm_path.md
       - "Visualization": api/visualization.md
       - "IDM Fast API": api/idm_fapi.md

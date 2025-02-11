@@ -16,7 +16,7 @@ def get_goal_idx(
     goal_region: GoalRegion, reference_path: np.ndarray
 ) -> Tuple[bool, int]:
     """
-    get idx of point on reference path closest to center of (first) goal state
+    get idx of point on reference idm_path closest to center of (first) goal state
     :param goal_region: cr goal region
     :param reference_path: (n,2) points
     :return: (True and idx), if point is found, else (False, None)

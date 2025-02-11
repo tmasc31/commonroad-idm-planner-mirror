@@ -12,7 +12,6 @@ from commonroad_route_planner.fast_api.fast_api import generate_reference_path_f
 
 from commonroad_idm_planner.configuration.planner_config import IDMConfig, IDMConfigFactory
 
-
 # typing
 from typing import Union
 
@@ -22,16 +21,16 @@ from commonroad_idm_planner.util.collision.collision_status import CollisionStat
 from commonroad_idm_planner.util.pp_util import PlanningProblemFactory
 from commonroad_idm_planner.util.visualization.visualize_scenario import visualize_idm_trajectory, make_gif
 from commonroad_idm_planner.util.visualization.visualize_physics import visualize_physics
+from commonroad_idm_planner.idm_path import IDMPath, IDMPathFactory
 
 
 def main(
-    scenario_path: Union[Path, str],
-    show_plots: bool = True,
-    save_img: bool = False,
-    save_dir: Union[str, Path] = None,
-    save_gif: bool = False
+        scenario_path: Union[Path, str],
+        show_plots: bool = True,
+        save_img: bool = False,
+        save_dir: Union[str, Path] = None,
+        save_gif: bool = False
 ) -> None:
-
     pp_factory: PlanningProblemFactory = PlanningProblemFactory()
 
     scenario, planning_problem_set = CommonRoadFileReader(scenario_path).open()
@@ -44,11 +43,15 @@ def main(
         planning_problem=planning_problem
     )
 
+    idm_path: IDMPath = IDMPathFactory().generate_idm_path_from_cr_route_planner_reference_path(
+        cr_reference_path=reference_path
+    )
+
     idm_planner = IDMPlanner(
         scenario=scenario,
         planning_problem=planning_problem,
         config=config,
-        reference_path=reference_path
+        idm_path=idm_path
     )
 
     trajectory_one_cycle: IDMTrajectory = idm_planner.plan()
@@ -59,7 +62,7 @@ def main(
 
 
     if not idm_planner.is_goal_reached:
-        for replan_cycle_idx in range(REASONABLE_NUMBER_OF_PLANNING_CYCLES):
+        for replan_cycle_idx in range(6):
             new_pp: PlanningProblem = pp_factory.planning_problem_from_idm_state(
                 idm_state=trajectory_one_cycle.final_state,
                 goal_region=planning_problem.goal,
@@ -71,9 +74,13 @@ def main(
                 planning_problem=new_pp
             )
 
+            new_idm_path: IDMPath = IDMPathFactory().generate_idm_path_from_cr_route_planner_reference_path(
+                cr_reference_path=new_rp
+            )
+
             trajectory_one_cycle: IDMTrajectory = idm_planner.re_plan(
                 planning_problem=new_pp,
-                reference_path=new_rp
+                idm_path=new_idm_path
             )
 
             collision_status: CollisionStatus = idm_planner.check_collision()
@@ -105,7 +112,7 @@ def main(
         visualize_idm_trajectory(
             scenario=scenario,
             planning_problem=planning_problem,
-            reference_path=reference_path,
+            idm_path=idm_path,
             idm_trajectory=idm_planner.trajectory_over_scenario,
             idm_config=config,
             save_img=save_img,
