@@ -137,12 +137,15 @@ class IDMPlanner(BasePlanner):
             )
             for idx in range(self._config.planning_horizon + 1):
                 self._compute_follow_mode_for_one_time_step(
-                    dyn_obstacle_id=closest_obstacle_info.obstacle_id, step_length=self._step_length
+                    dyn_obstacle_id=closest_obstacle_info.obstacle_id,
+                    step_length=self._step_length,
                 )
         else:
             self._logger.debug("free road mode")
             for idx in range(self._config.planning_horizon + 1):
-                self._compute_free_road_velocity_for_one_time_step(step_length=self._step_length)
+                self._compute_free_road_velocity_for_one_time_step(
+                    step_length=self._step_length
+                )
 
         # add to visited states
         for time_step, state in self._trajectory_one_planning_cycle.state_dict.items():
