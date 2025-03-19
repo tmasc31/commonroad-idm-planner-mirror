@@ -122,7 +122,7 @@ def main(
             make_gif(
                 path_to_img_dir=save_path,
                 scenario_name=str(scenario.scenario_id),
-                num_imgs=idm_planner.trajectory_over_scenario.num_time_steps
+                num_imgs=len(idm_planner.trajectory_over_scenario.state_list)
             )
 
         visualize_physics(
@@ -151,9 +151,3 @@ if __name__ == "__main__":
             save_dir=save_dir,
             save_gif=save_gif
         )
-
-
-
-
-
-
