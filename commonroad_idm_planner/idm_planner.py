@@ -8,12 +8,13 @@ from scipy.spatial.kdtree import KDTree
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.obstacle import DynamicObstacle
 from commonroad.scenario.scenario import Scenario
+from commonroad.scenario.state import ExtendedPMState
 
 # own code
 from commonroad_idm_planner.base_planner import BasePlanner
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
 from commonroad_idm_planner.idm_path import IDMPath
-from commonroad_idm_planner.idm_trajectory import IDMTrajectory, IDMState
+from commonroad_idm_planner.idm_trajectory import IDMTrajectory
 from commonroad_idm_planner.util.closest_obstacle import (
     get_closest_obstacle_front_on_idm_path,
     ClosestObstacleInfo,
@@ -55,15 +56,15 @@ class IDMPlanner(BasePlanner):
         self._logger.setLevel(logging_level)
 
         self._idm_path: IDMPath = idm_path
-        self._trajectory_one_planning_cycle: IDMTrajectory = IDMTrajectory()
-        self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(
-            planning_problem=self._planning_problem
+        self._trajectory_one_planning_cycle: IDMTrajectory = IDMTrajectory(
+            self._planning_problem.initial_state.time_step,
+            [self._planning_problem.initial_state]
         )
 
         # saves entire trajectory over multiple replans
-        self._trajectory_over_scenario: IDMTrajectory = IDMTrajectory()
-        self._trajectory_over_scenario.add_initial_state_from_planning_problem(
-            planning_problem=self._planning_problem
+        self._trajectory_over_scenario: IDMTrajectory = IDMTrajectory(
+            self._planning_problem.initial_state.time_step,
+            [self._planning_problem.initial_state]
         )
 
         # velocity profile
@@ -72,7 +73,7 @@ class IDMPlanner(BasePlanner):
 
         # goal information
         self._is_goal_reached: bool = False
-        self._goal_state: IDMState = None
+        self._goal_state: ExtendedPMState = None
 
         # collistion checks
 
@@ -93,14 +94,14 @@ class IDMPlanner(BasePlanner):
         return self._is_goal_reached
 
     @property
-    def goal_state(self) -> Union[IDMState, None]:
+    def goal_state(self) -> Union[ExtendedPMState, None]:
         """
         :return: first state that reaches the goal, returns None if not reachedd
         """
         return self._goal_state
 
     @property
-    def current_state(self) -> IDMState:
+    def current_state(self) -> ExtendedPMState:
         """
         :return: IDMState for current final state of trajectory over scenario
         """
@@ -123,9 +124,9 @@ class IDMPlanner(BasePlanner):
                 scenario=self._scenario,
                 reference_path=self._idm_path.reference_path,
                 path_length_per_point=self._idm_path.path_length_per_point,
-                current_position=self._trajectory_one_planning_cycle.current_state.position,
-                time_step_start=self._trajectory_one_planning_cycle.current_state.time_step,
-                time_step_end=self._trajectory_one_planning_cycle.current_state.time_step
+                current_position=self._trajectory_one_planning_cycle.final_state.position,
+                time_step_start=self._trajectory_one_planning_cycle.final_state.time_step,
+                time_step_end=self._trajectory_one_planning_cycle.final_state.time_step
                 + self._config.planning_horizon,
             )
         )
@@ -148,14 +149,14 @@ class IDMPlanner(BasePlanner):
                 )
 
         # add to visited states
-        for time_step, state in self._trajectory_one_planning_cycle.state_dict.items():
+        for state in self._trajectory_one_planning_cycle.state_list:
             # initial state and last state should be ignored
             if (
                 state.time_step
-                == self._trajectory_one_planning_cycle.initial_state.time_step
+                == self._trajectory_one_planning_cycle.initial_time_step
             ):
                 continue
-            self._trajectory_over_scenario.add_idm_state(idm_state=state)
+            self._trajectory_over_scenario.state_list.append(state)
 
         # check if goal has been reached
         self._check_goal_reached()
@@ -175,9 +176,9 @@ class IDMPlanner(BasePlanner):
         sanity_check_planning_problem(planning_problem=planning_problem)
 
         self._idm_path = idm_path
-        self._trajectory_one_planning_cycle = IDMTrajectory()
-        self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(
-            planning_problem=self._planning_problem
+        self._trajectory_one_planning_cycle = IDMTrajectory(
+            self._planning_problem.initial_state.time_step,
+            [self._planning_problem.initial_state]
         )
         self._velocity_profile: np.ndarray = None
         self._calc_velocity_profile()
@@ -195,9 +196,9 @@ class IDMPlanner(BasePlanner):
         :param config: idm config
         """
         self._config = config
-        self._trajectory_one_planning_cycle = IDMTrajectory()
-        self._trajectory_one_planning_cycle.add_initial_state_from_planning_problem(
-            planning_problem=self.planning_problem
+        self._trajectory_one_planning_cycle = IDMTrajectory(
+            self._planning_problem.initial_state.time_step,
+            [self._planning_problem.initial_state]
         )
         self._is_goal_reached = False
 
@@ -263,9 +264,7 @@ class IDMPlanner(BasePlanner):
         kd_tree: KDTree = KDTree(self._idm_path.reference_path)
 
         # current time step
-        current_time_step: int = (
-            self._trajectory_one_planning_cycle.current_state.time_step
-        )
+        current_time_step: int = self._trajectory_one_planning_cycle.initial_time_step
 
         # get dynamic obstacle
         dyn_obs: DynamicObstacle = self._scenario.obstacle_by_id(dyn_obstacle_id)
@@ -291,20 +290,20 @@ class IDMPlanner(BasePlanner):
             v_alpha_minus_1: float = do_state.velocity * math.cos(relative_orientation)
             l_alpha_minus_1: float = dyn_obs.obstacle_shape.length
 
-            v_alpha: float = self._trajectory_one_planning_cycle.current_state.velocity
+            v_alpha: float = self._trajectory_one_planning_cycle.final_state.velocity
             v_0: float = self._config.v_desired
             a: float = self._config.maximum_acceleration
             delta: float = self._config.acceleration_exponent
 
-            x_alpha_current = self._trajectory_one_planning_cycle.current_state.position
-            v_alpha_current = self._trajectory_one_planning_cycle.current_state.velocity
+            x_alpha_current = self._trajectory_one_planning_cycle.final_state.position
+            v_alpha_current = self._trajectory_one_planning_cycle.final_state.velocity
 
             _, idx_start = kd_tree.query(
-                self._trajectory_one_planning_cycle.current_state.position
+                self._trajectory_one_planning_cycle.final_state.position
             )
             v_profile = float(self._velocity_profile[idx_start])
             x_last = self._idm_path.path_length_per_point[idx_start]
-            v_last = self._trajectory_one_planning_cycle.current_state.velocity
+            v_last = self._trajectory_one_planning_cycle.final_state.velocity
 
             s_alpha = (
                 x_alpha_minus_1
@@ -378,15 +377,15 @@ class IDMPlanner(BasePlanner):
                     np.abs(self._idm_path.path_length_per_point - x_alpha_current)
                 )
 
-            idm_state = IDMState(
+            state = ExtendedPMState(
                 position=self._idm_path.reference_path[arc_idx_new],
                 velocity=v_alpha_current,
                 acceleration=v_alpha_dot,
-                orientation=self._idm_path.path_orientation[arc_idx_new],
+                orientation=float(self._idm_path.path_orientation[arc_idx_new]),
                 time_step=self._trajectory_one_planning_cycle.final_state.time_step + 1,
             )
 
-            self._trajectory_one_planning_cycle.add_idm_state(idm_state=idm_state)
+            self._trajectory_one_planning_cycle.state_list.append(state)
 
     def _compute_free_road_velocity_for_one_time_step(
         self, step_length: float = 0.1, sampling_time: float = 0.01
@@ -399,20 +398,20 @@ class IDMPlanner(BasePlanner):
 
         kd_tree: KDTree = KDTree(self._idm_path.reference_path)
         _, idx_start = kd_tree.query(
-            self._trajectory_one_planning_cycle.current_state.position
+            self._trajectory_one_planning_cycle.final_state.position
         )
         x_last = self._idm_path.path_length_per_point[idx_start]
-        v_last = self._trajectory_one_planning_cycle.current_state.velocity
+        v_last = self._trajectory_one_planning_cycle.final_state.velocity
         v_profile = float(self._velocity_profile[idx_start])
 
-        v_alpha: float = self._trajectory_one_planning_cycle.current_state.velocity
+        v_alpha: float = self._trajectory_one_planning_cycle.final_state.velocity
 
         v_0: float = self._config.v_desired
         a: float = self._config.maximum_acceleration
         delta: float = self._config.acceleration_exponent
 
-        x_alpha_current = self._trajectory_one_planning_cycle.current_state.position
-        v_alpha_current = self._trajectory_one_planning_cycle.current_state.velocity
+        x_alpha_current = self._trajectory_one_planning_cycle.final_state.position
+        v_alpha_current = self._trajectory_one_planning_cycle.final_state.velocity
 
         x_alpha_dot = v_alpha
         v_alpha_dot = a * (1 - (v_alpha / v_0) ** delta)
@@ -448,22 +447,22 @@ class IDMPlanner(BasePlanner):
                 np.abs(self._idm_path.path_length_per_point - x_alpha_current)
             )
 
-        idm_state = IDMState(
+        state = ExtendedPMState(
             position=self._idm_path.reference_path[arc_idx_new],
             velocity=v_alpha_current,
             acceleration=v_alpha_dot,
-            orientation=self._idm_path.path_orientation[arc_idx_new],
+            orientation=float(self._idm_path.path_orientation[arc_idx_new]),
             time_step=self._trajectory_one_planning_cycle.final_state.time_step + 1,
         )
 
-        self._trajectory_one_planning_cycle.add_idm_state(idm_state=idm_state)
+        self._trajectory_one_planning_cycle.state_list.append(state)
 
     def _check_goal_reached(self) -> None:
         """
         Checks if goal is reached
         """
-        for time_step, state in self._trajectory_one_planning_cycle.state_dict.items():
-            if self._planning_problem.goal.is_reached(state.to_cr_custom_state()):
+        for state in self._trajectory_one_planning_cycle.state_list:
+            if self._planning_problem.goal.is_reached(state):
                 self._is_goal_reached = True
                 self._goal_state = state
                 break

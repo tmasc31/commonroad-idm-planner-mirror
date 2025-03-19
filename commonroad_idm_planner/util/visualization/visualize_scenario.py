@@ -46,7 +46,7 @@ def visualize_idm_trajectory(
     :param save_img: if True, image is not displayed but saved
     :param save_path: idm_path image is saved to if save_img
     """
-    for step in idm_trajectory.steps:
+    for state in idm_trajectory.state_list:
         plt.cla()
 
         # get plot limits from reference idm_path
@@ -62,7 +62,7 @@ def visualize_idm_trajectory(
         )
         renderer.draw_params.dynamic_obstacle.draw_icon = True
         renderer.draw_params.dynamic_obstacle.show_label = True
-        renderer.draw_params.time_begin = step
+        renderer.draw_params.time_begin = state.time_step
 
         scenario.draw(renderer)
 
@@ -90,17 +90,17 @@ def visualize_idm_trajectory(
         draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.edgecolor = "#9C4100"
         draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.zorder = 50
         draw_params.dynamic_obstacle.vehicle_shape.occupancy.shape.opacity = 1
-        draw_params.time_begin = step
+        draw_params.time_begin = state.time_step
 
         ego_vehicle.draw(renderer, draw_params=draw_params)
 
         # draw scenario and renderer
         renderer.render()
-        plt.title(f"Time step = {step}")
+        plt.title(f"Time step = {state.time_step}")
 
         if save_img:
             save_file: str = os.path.join(
-                save_path, str(scenario.scenario_id) + "_" + str(step) + ".png"
+                save_path, str(scenario.scenario_id) + "_" + str(state.time_step) + ".png"
             )
             os.makedirs(save_path, exist_ok=True)  # Ensure the directory exists
             plt.savefig(save_file, format="png")
