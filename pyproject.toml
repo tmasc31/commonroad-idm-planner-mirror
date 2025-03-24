@@ -23,8 +23,8 @@ packages = [{include = "commonroad_idm_planner"}]
 [tool.poetry.dependencies]
 python = ">=3.9,<3.12"
 commonroad-io = ">=2022.2"
-commonroad-route-planner = ">=2025.0.1, <2025.1.0"
-commonroad-drivability-checker = "<2025.1"
+commonroad-route-planner = ">=2025.0.1"
+commonroad-drivability-checker = ">=2025.1"
 numpy = ">=1.17.4,<2.0"
 matplotlib = "<3.9"
 
