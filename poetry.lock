@@ -189,16 +189,16 @@ markers = {main = "platform_system == \"Windows\""}
 
 [[package]]
 name = "commonroad-drivability-checker"
-version = "2024.2"
+version = "2025.1"
 description = "Drivability checker for CommonRoad scenarios."
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
 files = [
-    {file = "commonroad-drivability-checker-2024.2.tar.gz", hash = "sha256:e0e1588194668da3b42e6c75476f596e681d66e89f1fccd275926a6a6bd49926"},
-    {file = "commonroad_drivability_checker-2024.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:1b42ae3c65c950b8ab95195d2aae24f35fc86a28edfed03cf6f8598a7a4e6f6d"},
-    {file = "commonroad_drivability_checker-2024.2-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:8131923139043b9c960cba11e171d91de3f0066552ab83ca70c917251e5f5a73"},
-    {file = "commonroad_drivability_checker-2024.2-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:6d4e2e5a6b3493f06572e78a33313edd47daed31a124c79078c48a80dec5099b"},
+    {file = "commonroad-drivability-checker-2025.1.tar.gz", hash = "sha256:eaad85c972a4aa52a4d23980fd9001eee0f9be4657e155a5c1a7d91c9c1f9974"},
+    {file = "commonroad_drivability_checker-2025.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:af6d1c161cfd240ae608ee867381b56165e8f5f1510ad836f88fa0247677be15"},
+    {file = "commonroad_drivability_checker-2025.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:e5e954d4f122c0949d645210c1dc03c031a47dddad71739a74837e76c55f4049"},
+    {file = "commonroad_drivability_checker-2025.1-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:b2e9a4c9ab8002a074cba5079e8d34a0f96f267403f936a5dda00e00bb128735"},
 ]
 
 [package.dependencies]
@@ -1991,4 +1991,4 @@ type = ["pytest-mypy"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.9,<3.12"
-content-hash = "322616e105661ba7a8ef521b1ac8e39b194db05c44db836d2de20e9c3a49b3da"
+content-hash = "1ede6a0cfa6af159eeac22e76fb86a61444895ccfc9d1efca4d6cee77e09aefc"
