@@ -137,13 +137,13 @@ def main(
 if __name__ == "__main__":
 
     dir_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios"
+    save_dir = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/output"
     filenames = sorted(os.listdir(dir_path))
-
     for file_name in filenames:
         print(f'Planning scenario {file_name}')
 
         scenario_path = os.path.join(dir_path, file_name)
-        save_dir = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/output"
+
         save_gif: bool = True
         main(
             scenario_path=scenario_path,

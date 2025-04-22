@@ -8,9 +8,9 @@ from scipy.spatial.kdtree import KDTree
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.obstacle import DynamicObstacle
 from commonroad.scenario.scenario import Scenario
-from commonroad.scenario.state import ExtendedPMState
 
 # own code
+from commonroad_idm_planner.idm_state import IDMState
 from commonroad_idm_planner.base_planner import BasePlanner
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
 from commonroad_idm_planner.idm_path import IDMPath
@@ -22,6 +22,7 @@ from commonroad_idm_planner.util.closest_obstacle import (
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
 from commonroad_idm_planner.util.pp_util import sanity_check_planning_problem
 from commonroad_idm_planner.util.velocity_planning import calc_velocity_profile
+
 
 # typing
 from typing import Union
@@ -73,7 +74,7 @@ class IDMPlanner(BasePlanner):
 
         # goal information
         self._is_goal_reached: bool = False
-        self._goal_state: ExtendedPMState = None
+        self._goal_state: IDMState = None
 
         # collistion checks
 
@@ -94,14 +95,14 @@ class IDMPlanner(BasePlanner):
         return self._is_goal_reached
 
     @property
-    def goal_state(self) -> Union[ExtendedPMState, None]:
+    def goal_state(self) -> Union[IDMState, None]:
         """
         :return: first state that reaches the goal, returns None if not reachedd
         """
         return self._goal_state
 
     @property
-    def current_state(self) -> ExtendedPMState:
+    def current_state(self) -> IDMState:
         """
         :return: IDMState for current final state of trajectory over scenario
         """
@@ -164,7 +165,9 @@ class IDMPlanner(BasePlanner):
         return self._trajectory_one_planning_cycle
 
     def re_plan(
-        self, planning_problem: PlanningProblem, idm_path: IDMPath
+            self,
+            planning_problem: PlanningProblem,
+            idm_path: IDMPath
     ) -> IDMTrajectory:
         """
         Re-plans with no planning problem and new reference idm_path
@@ -177,8 +180,8 @@ class IDMPlanner(BasePlanner):
 
         self._idm_path = idm_path
         self._trajectory_one_planning_cycle = IDMTrajectory(
-            self._planning_problem.initial_state.time_step,
-            [self._planning_problem.initial_state]
+            initial_time_step=self._planning_problem.initial_state.time_step,
+            state_list=[self._planning_problem.initial_state]
         )
         self._velocity_profile: np.ndarray = None
         self._calc_velocity_profile()
@@ -377,7 +380,7 @@ class IDMPlanner(BasePlanner):
                     np.abs(self._idm_path.path_length_per_point - x_alpha_current)
                 )
 
-            state = ExtendedPMState(
+            state = IDMState(
                 position=self._idm_path.reference_path[arc_idx_new],
                 velocity=v_alpha_current,
                 acceleration=v_alpha_dot,
@@ -447,7 +450,7 @@ class IDMPlanner(BasePlanner):
                 np.abs(self._idm_path.path_length_per_point - x_alpha_current)
             )
 
-        state = ExtendedPMState(
+        state = IDMState(
             position=self._idm_path.reference_path[arc_idx_new],
             velocity=v_alpha_current,
             acceleration=v_alpha_dot,

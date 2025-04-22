@@ -6,15 +6,17 @@ from commonroad.geometry.shape import Rectangle
 from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
 from commonroad.scenario.obstacle import TrajectoryPrediction
 from commonroad.scenario.scenario import Scenario
-from commonroad.scenario.state import InitialState, TraceState, ExtendedPMState
+from commonroad.scenario.state import InitialState, TraceState
 from commonroad.scenario.trajectory import Trajectory
 from commonroad_dc.pycrcc import CollisionChecker, TimeVariantCollisionObject, RectOBB
+
 
 # own code base
 from commonroad_idm_planner.util.collision.collision_checks import (
     colliding_obstacles_id_at_step,
 )
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
+from commonroad_idm_planner.idm_state import IDMState
 
 
 class IDMTrajectory(Trajectory):
@@ -22,14 +24,23 @@ class IDMTrajectory(Trajectory):
     IDM Trajectory
     """
 
-    def __init__(self, initial_time_step: int, state_list: List[TraceState]) -> None:
+    def __init__(
+            self,
+            initial_time_step: int,
+            state_list: List[TraceState]
+    ) -> None:
         """
         IDM Trajectory
+        :param initial_time_step: initial state time step
+        :param state_list: list of states of initial state
         """
         super().__init__(initial_time_step, state_list)
 
 
-    def remove_all_states_later_than_state(self, idm_state: ExtendedPMState) -> None:
+    def remove_all_states_later_than_state(
+            self,
+            idm_state: IDMState
+    ) -> None:
         """
         Remove all states later than given state
         :param idm_state: last state that should be kept
@@ -40,7 +51,10 @@ class IDMTrajectory(Trajectory):
 
 
     def to_cr_dynamic_obstacle(
-        self, vehicle_width: float, vehicle_length: float, vehicle_id: int
+        self,
+        vehicle_width: float,
+        vehicle_length: float,
+        vehicle_id: int
     ) -> DynamicObstacle:
         """
         Converts trajectory cr dynamic obstacle for plotting
