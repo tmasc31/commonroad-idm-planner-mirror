@@ -17,11 +17,11 @@ class IDMState(ExtendedPMState):
 
     def __post_init__(self):
         if (
-            self.position is None or
-            self.velocity is None or
-            self.orientation is None or
-            self.acceleration is None or
-            self.time_step is None
+            self.position is None
+            or self.velocity is None
+            or self.orientation is None
+            or self.acceleration is None
+            or self.time_step is None
         ):
             logger = logging.getLogger("cridm.idm_state")
             logger.warning(
@@ -34,14 +34,9 @@ class IDMState(ExtendedPMState):
             )
 
 
-
-
 if __name__ == "__main__":
     idm_state: IDMState = IDMState(
-        position=np.asarray([1,2]),
-        velocity=3,
-        acceleration=4,
-        orientation=5
+        position=np.asarray([1, 2]), velocity=3, acceleration=4, orientation=5
     )
 
     print(idm_state)

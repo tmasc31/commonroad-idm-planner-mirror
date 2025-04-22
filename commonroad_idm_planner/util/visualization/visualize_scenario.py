@@ -100,7 +100,8 @@ def visualize_idm_trajectory(
 
         if save_img:
             save_file: str = os.path.join(
-                save_path, str(scenario.scenario_id) + "_" + str(state.time_step) + ".png"
+                save_path,
+                str(scenario.scenario_id) + "_" + str(state.time_step) + ".png",
             )
             os.makedirs(save_path, exist_ok=True)  # Ensure the directory exists
             plt.savefig(save_file, format="png")

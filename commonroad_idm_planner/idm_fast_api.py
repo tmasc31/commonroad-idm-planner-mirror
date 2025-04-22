@@ -46,18 +46,21 @@ def solve_planning_problem_and_get_trajectory(
     scenario: Scenario,
     planning_problem: PlanningProblem,
     planning_cycle_max: int = 6,
+    ignore_static_obstacles: bool = True,
 ) -> IDMTrajectory:
     """
     Solves planning problem and plots results
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
     :param planning_cycle_max: max number of planning cycles
+    :param ignore_static_obstacles: if True, drives through static obstacles
     :return: IDM Trajectory over scenario
     """
     return solve_planning_problem_and_plot_results(
         scenario=scenario,
         planning_problem=planning_problem,
         planning_cycle_max=planning_cycle_max,
+        ignore_static_obstacles=ignore_static_obstacles,
         no_plots=True,
         save_path=None,
     ).trajectory_over_scenario
@@ -67,18 +70,21 @@ def solve_planning_problem(
     scenario: Scenario,
     planning_problem: PlanningProblem,
     planning_cycle_max: int = 10,
+    ignore_static_obstacles: bool = True,
 ) -> IDMPlanner:
     """
     Solves planning problem and plots results
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
     :param planning_cycle_max: max number of planning cycles
+    :param ignore_static_obstacles: if True, drives through static obstacles
     :return: IDM Planner
     """
     return solve_planning_problem_and_plot_results(
         scenario=scenario,
         planning_problem=planning_problem,
         planning_cycle_max=planning_cycle_max,
+        ignore_static_obstacles=ignore_static_obstacles,
         no_plots=True,
         save_path=None,
     )
@@ -88,6 +94,7 @@ def solve_planning_problem_and_plot_results(
     scenario: Scenario,
     planning_problem: PlanningProblem,
     planning_cycle_max: int = 10,
+    ignore_static_obstacles: bool = True,
     save_path: Optional[Union[str, Path]] = None,
     no_plots: bool = False,
     create_gif: bool = True,
@@ -97,6 +104,7 @@ def solve_planning_problem_and_plot_results(
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
     :param planning_cycle_max: max number of planning cycles
+    :param ignore_static_obstacles: if true, planner drives through static obstacles
     :param save_path: idm_path to save stuff to
     :param no_plots: if True, not plots are created
     :param create_gif: if True, makes gif. Needs .png to exist in dir. Does not work in ci
@@ -105,7 +113,9 @@ def solve_planning_problem_and_plot_results(
 
     pp_factory: PlanningProblemFactory = PlanningProblemFactory()
 
-    config: IDMConfig = IDMConfigFactory().generate_default_config()
+    config: IDMConfig = IDMConfigFactory().generate_default_config(
+        ignore_static_obstacles=ignore_static_obstacles
+    )
 
     reference_path: ReferencePath = (
         generate_reference_path_from_lanelet_network_and_planning_problem(

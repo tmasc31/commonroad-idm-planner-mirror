@@ -17,6 +17,7 @@ class IDMConfig:
     vehicle_length: float
     vehicle_width: float
     planning_horizon: int
+    ignore_static_obstacles: bool = True
 
 
 class IDMConfigFactory:
@@ -25,15 +26,15 @@ class IDMConfigFactory:
     """
 
     @staticmethod
-    def generate_default_config() -> IDMConfig:
+    def generate_default_config(ignore_static_obstacles: bool = True) -> IDMConfig:
         """
         Generates IDM Config with default value from original paper.
         Treiber, Martin; Hennecke, Ansgar; Helbing, Dirk (2000),
         "Congested traffic states in empirical observations and microscopic simulations",
         Physical Review E, 62 (2): 1805–1824
 
-
-        :return:
+        :param ignore_static_obstacles: drives through static obstacles if set to true
+        :return: IDM Config
         """
         return IDMConfig(
             v_desired=30,
@@ -46,6 +47,7 @@ class IDMConfigFactory:
             vehicle_length=5,
             vehicle_width=1.8,
             planning_horizon=10,
+            ignore_static_obstacles=ignore_static_obstacles,
         )
 
     @staticmethod
@@ -60,6 +62,7 @@ class IDMConfigFactory:
         vehicle_length: float,
         vehicle_width: float,
         planning_horizon: int,
+        ignore_static_obstacles: bool,
     ) -> IDMConfig:
         """
         Generates custom IDM config
@@ -73,6 +76,7 @@ class IDMConfigFactory:
         :param vehicle_length: length of ego vehicle
         :param vehicle_width: width of ego vehicle
         :param planning_horizon: planning horizon in time steps
+        :param ignore_static_obstacles: if True, IDM just drives through static obstacles, otherwise brakes
         :return: IDM Config
         """
         return IDMConfig(
@@ -86,6 +90,7 @@ class IDMConfigFactory:
             vehicle_length=vehicle_length,
             vehicle_width=vehicle_width,
             planning_horizon=planning_horizon,
+            ignore_static_obstacles=ignore_static_obstacles,
         )
 
     @staticmethod
@@ -100,6 +105,7 @@ class IDMConfigFactory:
         l: float,
         w: float,
         planning_horizon: int,
+        ignore_static_obstacles: bool,
     ) -> IDMConfig:
         """
         Generates custom IDM config
@@ -113,6 +119,7 @@ class IDMConfigFactory:
         :param l: vehicle length
         :param w: vehicle width
         :param planning_horizon: planning horizon in time steps
+        :param ignore_static_obstacles: if True, IDM just drives through static obstacles, otherwise brakes
         :return: IDM config
         """
         return IDMConfig(
@@ -126,4 +133,5 @@ class IDMConfigFactory:
             vehicle_length=l,
             vehicle_width=w,
             planning_horizon=planning_horizon,
+            ignore_static_obstacles=ignore_static_obstacles,
         )
