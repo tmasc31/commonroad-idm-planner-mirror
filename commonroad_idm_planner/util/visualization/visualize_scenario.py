@@ -142,7 +142,6 @@ def make_gif(
     duration: float = 0.1,
     abort_img_threshold: int = 100,
 ) -> None:
-
     if (
         not os.path.exists(path_to_img_dir)
         or not os.path.isdir(path_to_img_dir)

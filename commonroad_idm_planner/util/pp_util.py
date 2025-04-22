@@ -4,11 +4,15 @@ import logging
 from commonroad.common.util import Interval
 from commonroad.planning.goal import GoalRegion
 from commonroad.planning.planning_problem import PlanningProblem
-from commonroad.scenario.state import InitialState, ExtendedPMState
+from commonroad.scenario.state import InitialState
+
+# own code base
+from commonroad_idm_planner.idm_state import IDMState
 
 
 def sanity_check_planning_problem(
-    planning_problem: PlanningProblem, time_threshold: int = 50
+        planning_problem: PlanningProblem,
+        time_threshold: int = 50
 ) -> bool:
     """
     Checks some common mistakes in planning problem description
@@ -51,7 +55,8 @@ class PlanningProblemFactory:
 
     @staticmethod
     def planning_problem_from_idm_state(
-        idm_state: ExtendedPMState, goal_region: GoalRegion, planning_problem_id: int
+            idm_state: IDMState,
+            goal_region: GoalRegion, planning_problem_id: int
     ) -> PlanningProblem:
         """
         Generate planning problem from IDM state
