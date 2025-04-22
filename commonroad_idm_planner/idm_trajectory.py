@@ -24,11 +24,7 @@ class IDMTrajectory(Trajectory):
     IDM Trajectory
     """
 
-    def __init__(
-            self,
-            initial_time_step: int,
-            state_list: List[TraceState]
-    ) -> None:
+    def __init__(self, initial_time_step: int, state_list: List[TraceState]) -> None:
         """
         IDM Trajectory
         :param initial_time_step: initial state time step
@@ -36,11 +32,7 @@ class IDMTrajectory(Trajectory):
         """
         super().__init__(initial_time_step, state_list)
 
-
-    def remove_all_states_later_than_state(
-            self,
-            idm_state: IDMState
-    ) -> None:
+    def remove_all_states_later_than_state(self, idm_state: IDMState) -> None:
         """
         Remove all states later than given state
         :param idm_state: last state that should be kept
@@ -49,12 +41,8 @@ class IDMTrajectory(Trajectory):
         for state in states:
             self.state_list.remove(state)
 
-
     def to_cr_dynamic_obstacle(
-        self,
-        vehicle_width: float,
-        vehicle_length: float,
-        vehicle_id: int
+        self, vehicle_width: float, vehicle_length: float, vehicle_id: int
     ) -> DynamicObstacle:
         """
         Converts trajectory cr dynamic obstacle for plotting
@@ -73,9 +61,7 @@ class IDMTrajectory(Trajectory):
 
             shape = Rectangle(width=vehicle_width, length=vehicle_length)
 
-            trajectory_prediction = TrajectoryPrediction(
-                trajectory=self, shape=shape
-            )
+            trajectory_prediction = TrajectoryPrediction(trajectory=self, shape=shape)
             # obstacle generation
             return DynamicObstacle(
                 obstacle_id=30000 + vehicle_id,

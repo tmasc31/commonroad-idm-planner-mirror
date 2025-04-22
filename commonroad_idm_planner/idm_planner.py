@@ -59,13 +59,13 @@ class IDMPlanner(BasePlanner):
         self._idm_path: IDMPath = idm_path
         self._trajectory_one_planning_cycle: IDMTrajectory = IDMTrajectory(
             self._planning_problem.initial_state.time_step,
-            [self._planning_problem.initial_state]
+            [self._planning_problem.initial_state],
         )
 
         # saves entire trajectory over multiple replans
         self._trajectory_over_scenario: IDMTrajectory = IDMTrajectory(
             self._planning_problem.initial_state.time_step,
-            [self._planning_problem.initial_state]
+            [self._planning_problem.initial_state],
         )
 
         # velocity profile
@@ -115,6 +115,13 @@ class IDMPlanner(BasePlanner):
         """
         return self._velocity_profile
 
+    @property
+    def ignores_static_obstacles(self) -> bool:
+        """
+        :return: True, if planner drives through static obstacles
+        """
+        return self._config.ignore_static_obstacles
+
     def plan(self) -> IDMTrajectory:
         """
         Plans for time horizon specified in config
@@ -127,16 +134,21 @@ class IDMPlanner(BasePlanner):
                 path_length_per_point=self._idm_path.path_length_per_point,
                 current_position=self._trajectory_one_planning_cycle.final_state.position,
                 time_step_start=self._trajectory_one_planning_cycle.final_state.time_step,
-                time_step_end=self._trajectory_one_planning_cycle.final_state.time_step
-                + self._config.planning_horizon,
+                time_step_end=(
+                    self._trajectory_one_planning_cycle.final_state.time_step
+                    + self._config.planning_horizon
+                ),
+                ignore_static_obstacle=self.config.ignore_static_obstacles,
             )
         )
 
         # lane following
         if closest_obstacle_info.exist:
             self._logger.debug(
-                f"follow mode to obstacle id={closest_obstacle_info.obstacle_id}"
+                f"follow mode to obstacle id={closest_obstacle_info.obstacle_id} "
+                f"which is_static={closest_obstacle_info.is_static}"
             )
+
             for idx in range(self._config.planning_horizon + 1):
                 self._compute_follow_mode_for_one_time_step(
                     dyn_obstacle_id=closest_obstacle_info.obstacle_id,
@@ -152,10 +164,7 @@ class IDMPlanner(BasePlanner):
         # add to visited states
         for state in self._trajectory_one_planning_cycle.state_list:
             # initial state and last state should be ignored
-            if (
-                state.time_step
-                == self._trajectory_one_planning_cycle.initial_time_step
-            ):
+            if state.time_step == self._trajectory_one_planning_cycle.initial_time_step:
                 continue
             self._trajectory_over_scenario.state_list.append(state)
 
@@ -165,9 +174,7 @@ class IDMPlanner(BasePlanner):
         return self._trajectory_one_planning_cycle
 
     def re_plan(
-            self,
-            planning_problem: PlanningProblem,
-            idm_path: IDMPath
+        self, planning_problem: PlanningProblem, idm_path: IDMPath
     ) -> IDMTrajectory:
         """
         Re-plans with no planning problem and new reference idm_path
@@ -181,7 +188,7 @@ class IDMPlanner(BasePlanner):
         self._idm_path = idm_path
         self._trajectory_one_planning_cycle = IDMTrajectory(
             initial_time_step=self._planning_problem.initial_state.time_step,
-            state_list=[self._planning_problem.initial_state]
+            state_list=[self._planning_problem.initial_state],
         )
         self._velocity_profile: np.ndarray = None
         self._calc_velocity_profile()
@@ -201,7 +208,7 @@ class IDMPlanner(BasePlanner):
         self._config = config
         self._trajectory_one_planning_cycle = IDMTrajectory(
             self._planning_problem.initial_state.time_step,
-            [self._planning_problem.initial_state]
+            [self._planning_problem.initial_state],
         )
         self._is_goal_reached = False
 

@@ -34,7 +34,9 @@ def main(
     scenario, planning_problem_set = CommonRoadFileReader(scenario_path).open()
     planning_problem: PlanningProblem = list(planning_problem_set.planning_problem_dict.values())[0]
 
-    config: IDMConfig = IDMConfigFactory().generate_default_config()
+    config: IDMConfig = IDMConfigFactory().generate_default_config(
+        ignore_static_obstacles=False
+    )
 
     reference_path: ReferencePath = generate_reference_path_from_lanelet_network_and_planning_problem(
         lanelet_network=scenario.lanelet_network,

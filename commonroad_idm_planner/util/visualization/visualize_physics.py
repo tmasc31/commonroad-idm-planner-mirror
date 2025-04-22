@@ -68,9 +68,7 @@ def visualize_velocity_over_time(
 ) -> None:
 
     time_steps: List[int] = [state.time_step for state in idm_trajectory.state_list]
-    velocities: List[float] = [
-        state.velocity for state in idm_trajectory.state_list
-    ]
+    velocities: List[float] = [state.velocity for state in idm_trajectory.state_list]
     v_max: np.ndarray = np.ones((len(time_steps),), dtype=float) * idm_config.v_desired
 
     plt.cla()
