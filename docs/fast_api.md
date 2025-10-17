@@ -8,7 +8,7 @@ The IDM Fast Api has some core functionalities readily available as single-line 
 # commonroad
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.planning.planning_problem import PlanningProblem
-from commonroad_idm_planner.idm_fast_api import solve_planning_problem
+from commonroad_idm_planner.idm_easy_api import solve_planning_problem
 
 scenario, planning_problem_set = CommonRoadFileReader("PATH/TO/XML").open()
 planning_problem: PlanningProblem = list(planning_problem_set.planning_problem_dict.values())[0]
@@ -25,7 +25,7 @@ idm_planner = solve_planning_problem(
 # commonroad
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.planning.planning_problem import PlanningProblem
-from commonroad_idm_planner.idm_fast_api import solve_planning_problem_and_get_trajectory
+from commonroad_idm_planner.idm_easy_api import solve_planning_problem_and_get_trajectory
 
 scenario, planning_problem_set = CommonRoadFileReader("PATH/TO/XML").open()
 planning_problem: PlanningProblem = list(planning_problem_set.planning_problem_dict.values())[0]
@@ -43,13 +43,13 @@ idm_trajectory = solve_planning_problem_and_get_trajectory(
 # commonroad
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.planning.planning_problem import PlanningProblem
-from commonroad_idm_planner.idm_fast_api import solve_planning_problem_and_plot_results
+from commonroad_idm_planner.idm_easy_api import solve_planning_problem_and_plot_results
 
 scenario, planning_problem_set = CommonRoadFileReader("PATH/TO/XML").open()
 planning_problem: PlanningProblem = list(planning_problem_set.planning_problem_dict.values())[0]
 idm_planner = solve_planning_problem_and_plot_results(
     scenario=scenario,
-    planning_problem=planning_problem, 
+    planning_problem=planning_problem,
     save_path="PATH/FOR/SAVING/IMGS"
 )
 

@@ -2,7 +2,7 @@ import glob
 import os
 import logging
 
-from commonroad_idm_planner.idm_fast_api import verify_scenario_xml, fix_scenario_and_save_adjusted_scenarios
+from commonroad_idm_planner.idm_easy_api import verify_scenario_xml, fix_scenario_and_save_adjusted_scenarios
 from commonroad_idm_planner.scenario_verification.scenario_verifier import ScenarioProblems
 
 
