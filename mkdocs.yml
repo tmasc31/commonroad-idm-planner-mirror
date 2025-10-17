@@ -21,7 +21,7 @@ nav:
 
 
   - Examples:
-      - "IDM Fast API": fast_api.md
+      - "IDM Easy API": easy_api.md
       - "Long Example Usage": example.md
 
   - API:
@@ -30,4 +30,4 @@ nav:
       - "IDM Config": api/config.md
       - "IDM Path": api/idm_path.md
       - "Visualization": api/visualization.md
-      - "IDM Fast API": api/idm_fapi.md
+      - "Easy API": api/idm_easy_api.md
