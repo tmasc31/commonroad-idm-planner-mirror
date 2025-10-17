@@ -36,8 +36,25 @@ idm_trajectory = solve_planning_problem_and_get_trajectory(
 
 ```
 
+## Example 3: Solve Planning Problem and get state and input trajectory
 
-## Example 3: Solve Planning Problem and Visualize
+```Python
+# commonroad
+from commonroad.common.file_reader import CommonRoadFileReader
+from commonroad.planning.planning_problem import PlanningProblem
+from commonroad_idm_planner.idm_easy_api import solve_planning_problem_and_get_state_and_input_trajectory
+
+scenario, planning_problem_set = CommonRoadFileReader("PATH/TO/XML").open()
+planning_problem: PlanningProblem = list(planning_problem_set.planning_problem_dict.values())[0]
+idm_trajectory = solve_planning_problem_and_get_state_and_input_trajectory(
+    scenario=scenario,
+    planning_problem=planning_problem
+)
+
+```
+
+
+## Example 4: Solve Planning Problem and Visualize
 
 ```Python
 # commonroad

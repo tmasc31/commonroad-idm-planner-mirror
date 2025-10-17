@@ -16,6 +16,7 @@ from commonroad_idm_planner.configuration.planner_config import (
     IDMConfig,
     IDMConfigFactory,
 )
+from commonroad_idm_planner.idm_input import IDMInput
 from commonroad_idm_planner.idm_planner import IDMPlanner
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
@@ -27,6 +28,7 @@ from commonroad_idm_planner.util.visualization.visualize_scenario import (
 from commonroad_idm_planner.util.visualization.visualize_physics import (
     visualize_physics,
 )
+from commonroad_idm_planner.util.visualization.visualize_inputs import visualize_inputs
 from commonroad_idm_planner.scenario_verification.scenario_verifier import (
     ScenarioVerifier,
     ScenarioProblems,
@@ -39,7 +41,35 @@ from commonroad_idm_planner.idm_path import IDMPath, IDMPathFactory
 
 
 # typing
-from typing import Union, Optional, Tuple
+from typing import Union, Optional, Tuple, List
+
+
+def solve_planning_problem_and_get_state_and_input_trajectory(
+    scenario: Scenario,
+    planning_problem: PlanningProblem,
+    planning_cycle_max: int = 6,
+    ignore_static_obstacles: bool = True,
+) -> Tuple[IDMTrajectory, List[IDMInput]]:
+    """
+    Solves planning and returns idm state and input trajectories
+    :param scenario: cr scenario
+    :param planning_problem: cr planning problem
+    :param planning_cycle_max: max number of planning cycles
+    :param ignore_static_obstacles: if True, drives through static obstacles
+    :return: IDM Trajectory over scenario and input trajectory over scenario
+    """
+    idm_planner: IDMPlanner = solve_planning_problem_and_plot_results(
+        scenario=scenario,
+        planning_problem=planning_problem,
+        planning_cycle_max=planning_cycle_max,
+        ignore_static_obstacles=ignore_static_obstacles,
+        no_plots=True,
+        save_path=None,
+    )
+    return (
+        idm_planner.trajectory_over_scenario,
+        idm_planner.input_trajectory_over_scenario,
+    )
 
 
 def solve_planning_problem_and_get_trajectory(
@@ -49,7 +79,7 @@ def solve_planning_problem_and_get_trajectory(
     ignore_static_obstacles: bool = True,
 ) -> IDMTrajectory:
     """
-    Solves planning problem and plots results
+    Solves planning problem and returns idm trajectory
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
     :param planning_cycle_max: max number of planning cycles
@@ -73,7 +103,7 @@ def solve_planning_problem(
     ignore_static_obstacles: bool = True,
 ) -> IDMPlanner:
     """
-    Solves planning problem and plots results
+    Solves planning problem and returns idm planner object
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
     :param planning_cycle_max: max number of planning cycles
@@ -182,14 +212,21 @@ def solve_planning_problem_and_plot_results(
 
         cnt += 1
 
+    # calculate reconstruted input trajectory from scenario trajectory
+    idm_planner.calc_input_trajectory_from_scenario_trajectory()
+
     if save_path is not None:
         save_path = os.path.join(save_path, str(scenario.scenario_id))
         save_path_physics = os.path.join(
             save_path, str(scenario.scenario_id), "physics"
         )
+        save_path_input = os.path.join(
+            save_path, str(scenario.scenario_id), "rec_input"
+        )
     else:
         save_path = None
         save_path_physics = None
+        save_path_input = None
 
     if not no_plots:
         visualize_idm_trajectory(
@@ -216,6 +253,13 @@ def solve_planning_problem_and_plot_results(
             delta_t=scenario.dt,
             save_path=save_path_physics,
         )
+
+        if idm_planner.input_trajectory_over_scenario is not None:
+            visualize_inputs(
+                input_list=idm_planner.input_trajectory_over_scenario,
+                save_img=True if save_path is not None else False,
+                save_path=save_path_input,
+            )
 
     return idm_planner
 

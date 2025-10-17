@@ -21,6 +21,7 @@ from commonroad_idm_planner.util.collision.collision_status import CollisionStat
 from commonroad_idm_planner.util.pp_util import PlanningProblemFactory
 from commonroad_idm_planner.util.visualization.visualize_scenario import visualize_idm_trajectory, make_gif
 from commonroad_idm_planner.util.visualization.visualize_physics import visualize_physics
+from commonroad_idm_planner.util.visualization.visualize_inputs import visualize_inputs
 from commonroad_idm_planner.idm_path import IDMPath, IDMPathFactory
 
 
@@ -97,17 +98,20 @@ def main(
                 idm_planner.prune_scenario_trajectory()
                 break
 
-
+    # calculate reconstructed input trajectory from scenario trajectory
+    idm_planner.calc_input_trajectory_from_scenario_trajectory()
+    
     if show_plots:
         print(f"generating images")
 
         if save_img:
             save_path = os.path.join(save_dir, str(scenario.scenario_id))
             save_path_physics = os.path.join(save_dir, str(scenario.scenario_id), "physics")
+            save_path_input = os.path.join(save_dir, str(scenario.scenario_id), "rec_input")
         else:
             save_path = None
             save_path_physics = None
-
+            save_path_input = None
 
         visualize_idm_trajectory(
             scenario=scenario,
@@ -135,6 +139,12 @@ def main(
             save_path=save_path_physics
         )
 
+        if idm_planner.input_trajectory_over_scenario is not None:
+            visualize_inputs(
+                input_list=idm_planner.input_trajectory_over_scenario,
+                save_img=save_img,
+                save_path=save_path_input
+            )
 
 if __name__ == "__main__":
 

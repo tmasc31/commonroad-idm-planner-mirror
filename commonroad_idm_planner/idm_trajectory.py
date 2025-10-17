@@ -6,7 +6,7 @@ from commonroad.geometry.shape import Rectangle
 from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
 from commonroad.scenario.obstacle import TrajectoryPrediction
 from commonroad.scenario.scenario import Scenario
-from commonroad.scenario.state import InitialState, TraceState
+from commonroad.scenario.state import InitialState
 from commonroad.scenario.trajectory import Trajectory
 from commonroad_dc.pycrcc import CollisionChecker, TimeVariantCollisionObject, RectOBB
 
@@ -24,7 +24,7 @@ class IDMTrajectory(Trajectory):
     IDM Trajectory
     """
 
-    def __init__(self, initial_time_step: int, state_list: List[TraceState]) -> None:
+    def __init__(self, initial_time_step: int, state_list: List[IDMState]) -> None:
         """
         IDM Trajectory
         :param initial_time_step: initial state time step
@@ -81,6 +81,7 @@ class IDMTrajectory(Trajectory):
         """
         Checks collision and returns true if so
         :param collision_checker: cr collision checker
+        :param scenario: commonroad scenario
         :param vehicle_width: vehicle width
         :param vehicle_length: vehicle length
         :return: true if collision and time step
