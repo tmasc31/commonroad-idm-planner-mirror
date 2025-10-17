@@ -110,7 +110,7 @@ class BasePlanner(ABC):
         """
         Replans trajectory given a new planning problem
         :param planning_problem: cr planning problem
-        :param reference_path: reference path
+        :param reference_path: reference idm_path
         :return: IDM Trajectory
         """
         pass

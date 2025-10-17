@@ -1,23 +1,25 @@
 import os.path
 from pathlib import Path
+import logging
 
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad_route_planner.reference_path import ReferencePath
 from commonroad_route_planner.fast_api.fast_api import generate_reference_path_from_lanelet_network_and_planning_problem
 
-from commonroad_idm_planner.configuration.planner_config import IDMConfig, IDMConfigFactory
-
 
 # typing
-from typing import Union
-
+from commonroad_idm_planner.configuration.planner_config import IDMConfig, IDMConfigFactory
+from commonroad_idm_planner.idm_path import IDMPathFactory, IDMPath
 from commonroad_idm_planner.idm_planner import IDMPlanner
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
 from commonroad_idm_planner.util.pp_util import PlanningProblemFactory
 from commonroad_idm_planner.util.visualization.visualize_scenario import visualize_idm_trajectory, make_gif
 from commonroad_idm_planner.util.visualization.visualize_physics import visualize_physics
+from commonroad_idm_planner.util.visualization.visualize_inputs import visualize_inputs
+
+from typing import Union
 
 
 def main(
@@ -27,24 +29,37 @@ def main(
     save_dir: Union[str, Path] = None,
     save_gif: bool = False
 ) -> None:
-
+    """
+    Example of main function
+    :param scenario_path: path to cr scenario
+    :param show_plots: if True, shows plots
+    :param save_img: if True, does not show plots but saves them, if save dir is given
+    :param save_dir: saving dir
+    :param save_gif: if True and images saved, generate gif
+    """
     pp_factory: PlanningProblemFactory = PlanningProblemFactory()
 
     scenario, planning_problem_set = CommonRoadFileReader(scenario_path).open()
     planning_problem: PlanningProblem = list(planning_problem_set.planning_problem_dict.values())[0]
 
-    config: IDMConfig = IDMConfigFactory().generate_default_config()
+    config: IDMConfig = IDMConfigFactory().generate_default_config(
+        ignore_static_obstacles=False
+    )
 
     reference_path: ReferencePath = generate_reference_path_from_lanelet_network_and_planning_problem(
         lanelet_network=scenario.lanelet_network,
         planning_problem=planning_problem
     )
 
+    idm_path: IDMPath = IDMPathFactory().generate_idm_path_from_cr_route_planner_reference_path(
+        cr_reference_path=reference_path
+    )
+
     idm_planner = IDMPlanner(
         scenario=scenario,
         planning_problem=planning_problem,
         config=config,
-        reference_path=reference_path
+        idm_path=idm_path
     )
 
     trajectory_one_cycle: IDMTrajectory = idm_planner.plan()
@@ -67,9 +82,13 @@ def main(
                 planning_problem=new_pp
             )
 
+            new_idm_path: IDMPath = IDMPathFactory().generate_idm_path_from_cr_route_planner_reference_path(
+                cr_reference_path=new_rp
+            )
+
             trajectory_one_cycle: IDMTrajectory = idm_planner.re_plan(
                 planning_problem=new_pp,
-                reference_path=new_rp
+                idm_path=new_idm_path
             )
 
             collision_status: CollisionStatus = idm_planner.check_collision()
@@ -86,22 +105,26 @@ def main(
                 idm_planner.prune_scenario_trajectory()
                 break
 
+    # calculate reconstructed input trajectory from scenario trajectory
+    idm_planner.calc_input_trajectory_from_scenario_trajectory()
 
     if show_plots:
-        print(f"generating images")
+        logging.getLogger("cr_idm").info(f"generating images")
 
         if save_img:
             save_path = os.path.join(save_dir, str(scenario.scenario_id))
             save_path_physics = os.path.join(save_dir, str(scenario.scenario_id), "physics")
+            save_path_input = os.path.join(save_dir, str(scenario.scenario_id), "rec_input")
         else:
             save_path = None
             save_path_physics = None
+            save_path_input = None
 
 
         visualize_idm_trajectory(
             scenario=scenario,
             planning_problem=planning_problem,
-            reference_path=reference_path,
+            idm_path=idm_path,
             idm_trajectory=idm_planner.trajectory_over_scenario,
             idm_config=config,
             save_img=save_img,
@@ -113,7 +136,7 @@ def main(
             make_gif(
                 path_to_img_dir=save_path,
                 scenario_name=str(scenario.scenario_id),
-                num_imgs=idm_planner.trajectory_over_scenario.num_time_steps
+                num_imgs=len(idm_planner.trajectory_over_scenario.state_list)
             )
 
         visualize_physics(
@@ -124,27 +147,27 @@ def main(
             save_path=save_path_physics
         )
 
+        if idm_planner.input_trajectory_over_scenario is not None:
+            visualize_inputs(
+                input_list=idm_planner.input_trajectory_over_scenario,
+                save_img=save_img,
+                save_path=save_path_input
+            )
 
 if __name__ == "__main__":
-
     dir_path = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/scenarios"
+    save_dir = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/output"
     filenames = sorted(os.listdir(dir_path))
-
     for file_name in filenames:
         print(f'Planning scenario {file_name}')
 
         scenario_path = os.path.join(dir_path, file_name)
-        save_dir = "/home/tmasc/projects/cr-idm-planner/commonroad-idm-planner/output"
+
         save_gif: bool = True
         main(
             scenario_path=scenario_path,
             save_img=True,
+            show_plots=True,
             save_dir=save_dir,
             save_gif=save_gif
         )
-
-
-
-
-
-

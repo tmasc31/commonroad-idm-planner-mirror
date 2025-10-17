@@ -7,7 +7,7 @@ from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.state import InitialState
 
 # own code base
-from commonroad_idm_planner.idm_trajectory import IDMState
+from commonroad_idm_planner.idm_state import IDMState
 
 
 def sanity_check_planning_problem(

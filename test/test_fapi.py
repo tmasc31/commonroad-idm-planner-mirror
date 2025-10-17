@@ -9,7 +9,7 @@ from commonroad.planning.planning_problem import PlanningProblem
 
 # own code base
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
-from commonroad_idm_planner.idm_fast_api import solve_planning_problem, solve_planning_problem_and_get_trajectory, solve_planning_problem_and_plot_results
+from commonroad_idm_planner.idm_easy_api import solve_planning_problem, solve_planning_problem_and_get_trajectory, solve_planning_problem_and_plot_results
 
 
 
@@ -30,6 +30,15 @@ class TestFapi(unittest.TestCase):
                     scenario=scenario,
                     planning_problem=planning_problem
                 )
+                if len(idm_planner.trajectory_over_scenario.state_list) < 2:
+                    raise ValueError(f"IDM Trajectory contains "
+                                     f"only {len(idm_planner.trajectory_over_scenario.state_list)} steps"
+                                     )
+
+                if idm_planner.input_trajectory_over_scenario is None:
+                    raise ValueError("IDM Input Trajectory is None")
+                elif len(idm_planner.input_trajectory_over_scenario) != len(idm_planner.trajectory_over_scenario.state_list) -1:
+                    raise ValueError("IDM State and Input trajectrory have missmatching length")
 
 
     def test_visualization(self):

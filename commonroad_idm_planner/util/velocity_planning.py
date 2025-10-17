@@ -86,9 +86,10 @@ def calc_legal_velocity_profile(
             ts = lanelet_network.find_traffic_sign_by_id(ts_id)
             for ts_el in ts.traffic_sign_elements:
                 if ts_el.traffic_sign_element_id.name == "MAX_SPEED":
-                    velocity_profile[idx] = min(
-                        float(ts_el.additional_values[0]), velocity_profile[idx]
-                    )
+                    if ts_el.additional_values[0]:
+                        velocity_profile[idx] = min(
+                            float(ts_el.additional_values[0]), velocity_profile[idx]
+                        )
                 else:
                     pass
 
@@ -123,50 +124,51 @@ def calc_velocity_profile_to_target_goal(
     if positional_goal_exists and hasattr(
         planning_problem.goal.state_list[0], "velocity"
     ):
-        # get v goal
-        if isinstance(planning_problem.goal.state_list[0].velocity, Interval):
-            # if interval take average
-            v_goal = max(
-                0.0,
-                (
+        if planning_problem.goal.state_list[0].velocity is not None:
+            # get v goal
+            if isinstance(planning_problem.goal.state_list[0].velocity, Interval):
+                # if interval take average
+                v_goal = max(
+                    0.0,
                     (
-                        planning_problem.goal.state_list[0].velocity.end
-                        + planning_problem.goal.state_list[0].velocity.start
-                    )
-                    / 2
-                ),
-            )
-        else:
-            v_goal = planning_problem.goal.state_list[0].velocity
-
-        velocity_profile[idx_goal] = v_goal
-        a_decel_max: float = abs(decelaration_max)
-
-        for idx_arc in reversed(range(1, arc[: idx_goal + 1].shape[0])):
-            # s=1/2 a t**2 etc
-            s_current = arc[idx_arc]
-            s_back = arc[idx_arc - 1]
-
-            # absolute value since backward would induce minus otherwise
-            delta_s = abs(s_current - s_back)
-
-            v_current = velocity_profile[idx_arc]
-
-            # problem conditioning
-            if 4 * v_current**2 + 2 * a_decel_max * delta_s <= 0:
-                v_back = 0
-            else:
-                v_back = -v_current + math.sqrt(
-                    4 * v_current**2 + 2 * a_decel_max * delta_s
+                        (
+                            planning_problem.goal.state_list[0].velocity.end
+                            + planning_problem.goal.state_list[0].velocity.start
+                        )
+                        / 2
+                    ),
                 )
+            else:
+                v_goal = planning_problem.goal.state_list[0].velocity
 
-            if v_back < 0:
-                v_back = 0
+            velocity_profile[idx_goal] = v_goal
+            a_decel_max: float = abs(decelaration_max)
+
+            for idx_arc in reversed(range(1, arc[: idx_goal + 1].shape[0])):
+                # s=1/2 a t**2 etc
+                s_current = arc[idx_arc]
+                s_back = arc[idx_arc - 1]
+
+                # absolute value since backward would induce minus otherwise
+                delta_s = abs(s_current - s_back)
+
+                v_current = velocity_profile[idx_arc]
+
+                # problem conditioning
+                if 4 * v_current**2 + 2 * a_decel_max * delta_s <= 0:
+                    v_back = 0
+                else:
+                    v_back = -v_current + math.sqrt(
+                        4 * v_current**2 + 2 * a_decel_max * delta_s
+                    )
+
+                if v_back < 0:
+                    v_back = 0
+                else:
+                    pass
+
+                velocity_profile[idx_arc - 1] = v_back
             else:
                 pass
-
-            velocity_profile[idx_arc - 1] = v_back
-        else:
-            pass
 
     return velocity_profile

@@ -31,7 +31,7 @@ def visualize_physics(
     :param threshold_plot_acc_max: accel threshold
     :param threshold_plot_decel_max: decel threshold
     :param save_img: if True, image is not displayed but saved to save_path
-    :param save_path: path to save images to
+    :param save_path: idm_path to save images to
     """
 
     visualize_velocity_over_time(
@@ -67,10 +67,8 @@ def visualize_velocity_over_time(
     save_path: Union[str, Path] = None,
 ) -> None:
 
-    time_steps: List[int] = [step for step, state in idm_trajectory.state_dict.items()]
-    velocities: List[float] = [
-        state.velocity for step, state in idm_trajectory.state_dict.items()
-    ]
+    time_steps: List[int] = [state.time_step for state in idm_trajectory.state_list]
+    velocities: List[float] = [state.velocity for state in idm_trajectory.state_list]
     v_max: np.ndarray = np.ones((len(time_steps),), dtype=float) * idm_config.v_desired
 
     plt.cla()
@@ -103,9 +101,9 @@ def visualize_acceleration_over_time(
     save_path: Union[str, Path] = None,
 ) -> None:
 
-    time_steps: List[int] = [step for step, state in idm_trajectory.state_dict.items()]
+    time_steps: List[int] = [state.time_step for state in idm_trajectory.state_list]
     accelerations: List[float] = [
-        state.acceleration for step, state in idm_trajectory.state_dict.items()
+        state.acceleration for state in idm_trajectory.state_list
     ]
     a_max: np.ndarray = (
         np.ones((len(time_steps),), dtype=float) * idm_config.maximum_acceleration
@@ -145,9 +143,9 @@ def visualize_jerk_over_time(
     save_path: Union[str, Path] = None,
 ) -> None:
 
-    time_steps: List[int] = [step for step, state in idm_trajectory.state_dict.items()]
+    time_steps: List[int] = [state.time_step for state in idm_trajectory.state_list]
     accelerations: List[float] = [
-        state.acceleration for step, state in idm_trajectory.state_dict.items()
+        state.acceleration for state in idm_trajectory.state_list
     ]
 
     jerk: List[float] = list()

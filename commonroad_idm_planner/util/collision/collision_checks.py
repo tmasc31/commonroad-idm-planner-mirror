@@ -61,7 +61,7 @@ def create_collision_checker(scenario: Scenario) -> CollisionChecker:
 
 
 def create_collision_object_from_list(
-    cr_shape_list: List[Union[Shape, ShapeGroup]]
+    cr_shape_list: List[Union[Shape, ShapeGroup]],
 ) -> List[CollisionObject]:
     """
     convert list of cr shapes to to collision checker
