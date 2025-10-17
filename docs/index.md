@@ -26,7 +26,7 @@ This tool is available as pypi package using:
 pip install commonroad-idm-planner
 ```
 
-If you want to build it from source, make sure that you use the correct g++ version, as this one fixed version
+If you want to build it from source, make sure that you use the correct g++ version, as this is one fixed version
 for all CommonRoad C++ project (e.g. the CommonRoad Curvilinear Coordinate System and the CommonRoad Drivability Checker).
 
 ## Documentation and Examples
