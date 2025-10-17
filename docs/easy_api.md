@@ -1,5 +1,5 @@
-## IDM Fast Api
-The IDM Fast Api has some core functionalities readily available as single-line commands
+## IDM Easy Api
+The IDM Easy Api has some core functionalities readily available as single-line commands
 
 
 ## Example 1: Solve Planning Problem
