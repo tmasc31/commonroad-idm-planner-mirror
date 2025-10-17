@@ -5,7 +5,7 @@ import os
 # own code base
 from verifiy_scenarios import main as verify_main
 from run_fix_scenario import main as fix_main
-from commonroad_idm_planner.idm_fast_api import verify_scenario_xml, fix_scenario_and_save_adjusted_scenarios
+from commonroad_idm_planner.idm_easy_api import verify_scenario_xml, fix_scenario_and_save_adjusted_scenarios
 
 
 

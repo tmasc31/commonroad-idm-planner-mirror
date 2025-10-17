@@ -7,7 +7,7 @@ from commonroad.planning.planning_problem import PlanningProblem
 
 # own code base
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
-from commonroad_idm_planner.idm_fast_api import solve_planning_problem, solve_planning_problem_and_get_trajectory, solve_planning_problem_and_plot_results
+from commonroad_idm_planner.idm_easy_api import solve_planning_problem, solve_planning_problem_and_get_trajectory, solve_planning_problem_and_plot_results
 
 
 

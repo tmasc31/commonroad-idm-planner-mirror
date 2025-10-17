@@ -14,7 +14,7 @@ class TestMain(unittest.TestCase):
 
 
         for filename in cr_files:
-            with self.subTest(msg=f"Testing scenario: {filename} with minmum curvature fapi", filename=filename):
+            with self.subTest(msg=f"Testing scenario: {filename} easz api", filename=filename):
                 path_file = path_scenarios / filename
                 main(
                     scenario_path=path_file,
