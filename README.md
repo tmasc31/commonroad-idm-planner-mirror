@@ -10,7 +10,14 @@ on which, subsequently, a modified version of the Intelligent Driver Model (IDM)
 
 In standard configuration, the planner only avoids dynamic obstacles, as it would wait indefinitely for static obstacles.
 
+## Installation
+This tool is available as pypi package using:
+```
+pip install commonroad-idm-planner
+```
 
+If you want to build it from source, make sure that you use the correct g++ version, as this one fixed version
+for all CommonRoad C++ project (e.g. the CommonRoad Curvilinear Coordinate System and the CommonRoad Drivability Checker).
 
 ## Documentation and Examples
 The documentation can be found [here](https://commonroad-idm-planner-ddfe71.pages.gitlab.lrz.de/). 
