@@ -1,4 +1,6 @@
 ## CommonRoad IDM Planner
+![logo_crimd_optimized.png](assets/logo_crimd_optimized.png)
+
 The CommonRoad IDM Planner toolbox contains several simple planning algorithms based on the Intelligent Driver Model (IDM).
 The primary use case is to have a simple and established baseline planner to benchmark your work against.
 
