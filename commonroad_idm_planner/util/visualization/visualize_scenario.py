@@ -1,3 +1,4 @@
+import logging
 import os
 import time
 import copy
@@ -158,7 +159,7 @@ def make_gif(
         key=lambda x: int(x.split(".")[0].split("_")[-1]),
     )
 
-    print("creating gif")
+    logging.getLogger("cr_idm.visualization").info("creating gif")
 
     # poll until all imgs ware saved
     cnt = 0

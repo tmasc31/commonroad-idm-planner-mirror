@@ -9,7 +9,8 @@ from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.obstacle import DynamicObstacle
 from commonroad.scenario.scenario import Scenario
 
-# own code
+# own code base
+from commonroad_idm_planner.idm_input import IDMInputFactory, IDMInput
 from commonroad_idm_planner.idm_state import IDMState
 from commonroad_idm_planner.base_planner import BasePlanner
 from commonroad_idm_planner.configuration.planner_config import IDMConfig
@@ -25,7 +26,7 @@ from commonroad_idm_planner.util.velocity_planning import calc_velocity_profile
 
 
 # typing
-from typing import Union
+from typing import Union, Any, List, Optional
 
 
 class IDMPlanner(BasePlanner):
@@ -77,13 +78,16 @@ class IDMPlanner(BasePlanner):
         self._goal_state: IDMState = None
 
         # collistion checks
+        self._step_length: float = scenario.dt
 
-        self._step_length = scenario.dt
+        # input calculation
+        self._idm_input_factory: IDMInputFactory = IDMInputFactory()
+        self._input_trajectory_scenario: Optional[List[IDMInput]] = None
 
     @property
     def trajectory_over_scenario(self) -> IDMTrajectory:
         """
-        :return: trajectory over entire scenario, inlcuding multiple replans
+        :return: trajectory over entire scenario, including multiple replans
         """
         return self._trajectory_over_scenario
 
@@ -121,6 +125,21 @@ class IDMPlanner(BasePlanner):
         :return: True, if planner drives through static obstacles
         """
         return self._config.ignore_static_obstacles
+
+    @property
+    def input_trajectory_over_scenario(self) -> Optional[List[IDMInput]]:
+        """
+        :return: List of IDM inputs or None, if not calculated.
+        The input at index i corresponds to the action that leads from state i to state i+1.
+        """
+        return self._input_trajectory_scenario
+
+    @property
+    def input_factory(self) -> Union[IDMInputFactory, Any]:
+        """
+        :return: IDMInputFactory
+        """
+        return self._idm_input_factory
 
     def plan(self) -> IDMTrajectory:
         """
@@ -224,6 +243,18 @@ class IDMPlanner(BasePlanner):
             self._logger.debug(
                 "cannot prune scenario trajectory since goal is not reached"
             )
+
+    def calc_input_trajectory_from_scenario_trajectory(self) -> None:
+        """
+        Calculates input sequence, i.e. input trajectory from scenario trajectory.
+        It is recommended to call this after pruning the scenario trajectory
+        The input at index i corresponds to the action that leads from state i to state i+1.
+        """
+        self._input_trajectory_scenario = (
+            self._idm_input_factory.input_from_idm_trajectory(
+                idm_trajectory=self._trajectory_over_scenario, dt=self._step_length
+            )
+        )
 
     def check_collision(self, one_cycle: bool = True) -> CollisionStatus:
         """
