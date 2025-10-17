@@ -1,6 +1,6 @@
 [project]
 name = "commonroad-idm-planner"
-version = "0.1.1"
+version = "0.0.1"
 description = "CommonRoad Intelligent Driver Model Planner"
 authors = [{name = "Tobias Mascetta", email =  "<tobias.mascetta@tum.de>"}]
 license = "BSD"
@@ -8,6 +8,8 @@ readme = "README.md"
 keywords= ["autonomous", "automated", "vehicles", "driving", "motion", "planning"]
 classifiers = [
     "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
     "License :: OSI Approved :: BSD License",
     "Operating System :: POSIX :: Linux",
 ]
@@ -22,9 +24,9 @@ packages = [{include = "commonroad_idm_planner"}]
 # Dependencies
 [tool.poetry.dependencies]
 python = ">=3.9,<3.12"
-commonroad-io = ">=2022.2"
-commonroad-route-planner = ">=2025.0.1"
-commonroad-drivability-checker = ">=2025.1"
+commonroad-io = ">=2022.2, <2025.0.1"
+commonroad-route-planner = ">=2025.0.1, <2026.0.1"
+commonroad-drivability-checker = ">=2025.1, <2026.1"
 numpy = ">=1.17.4,<2.0"
 matplotlib = "<3.9"
 
