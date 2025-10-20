@@ -51,8 +51,8 @@ def get_closest_obstacle_front_on_idm_path(
     exists: bool = False
     obs_id: int = None
     is_static: bool = None
-    distance: float = np.infty
-    time_idx: int = np.infty
+    distance: float = np.inf
+    time_idx: int = np.inf
 
     relevant_obstacles = (
         scenario.dynamic_obstacles if ignore_static_obstacle else scenario.obstacles
