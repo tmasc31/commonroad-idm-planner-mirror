@@ -177,8 +177,8 @@ class ScenarioVerifier:
         length: float = None
 
         if len(scenario.dynamic_obstacles) > 0:
-            min_time_step: int = np.infty
-            max_time_step: int = -np.infty
+            min_time_step: int = np.inf
+            max_time_step: int = -np.inf
 
             for obs in scenario.dynamic_obstacles:
                 if obs.prediction is not None:
