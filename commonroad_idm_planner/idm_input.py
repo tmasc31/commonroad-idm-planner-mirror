@@ -50,9 +50,7 @@ class IDMInputFactory:
     """
 
     def input_from_idm_trajectory(
-        self,
-        idm_trajectory: IDMTrajectory,
-        dt: float
+        self, idm_trajectory: IDMTrajectory, dt: float
     ) -> List[IDMInput]:
         """
         Approximate input sequence of idm trajectory using a double integrator model.

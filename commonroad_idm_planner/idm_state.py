@@ -17,6 +17,7 @@ class IDMState(ExtendedPMState):
     :param time_step: Time step of the state
     :param steering_angle: steering angle
     """
+
     steering_angle: Optional[float] = None
 
     def __post_init__(self):

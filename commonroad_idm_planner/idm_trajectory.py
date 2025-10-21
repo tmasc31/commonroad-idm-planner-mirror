@@ -27,10 +27,7 @@ class IDMTrajectory(Trajectory):
     """
 
     def __init__(
-            self,
-            initial_time_step: int,
-            state_list: List[IDMState],
-            delta_t: float = 0.1
+        self, initial_time_step: int, state_list: List[IDMState], delta_t: float = 0.1
     ) -> None:
         """
         IDM Trajectory
@@ -49,11 +46,8 @@ class IDMTrajectory(Trajectory):
         for state in states:
             self.state_list.remove(state)
 
-
     def calc_steering_angle_from_orientation(
-            self,
-            wheelbase_rear_to_cog: float,
-            dt: float
+        self, wheelbase_rear_to_cog: float, dt: float
     ) -> None:
         """
         Updates states in state list by calculating the steering angle as the difference of orientations
@@ -62,12 +56,16 @@ class IDMTrajectory(Trajectory):
         :param delta_t: time between steps
         """
         for idx in range(len(self._state_list) - 1):
-            delta_orientation: float = wrap_to_pi(self._state_list[idx+1].orientation - self._state_list[idx].orientation)
-            self._state_list[idx].steering_angle = math.atan2(delta_orientation*wheelbase_rear_to_cog, (dt*self._state_list[idx].velocity))
+            delta_orientation: float = wrap_to_pi(
+                self._state_list[idx + 1].orientation
+                - self._state_list[idx].orientation
+            )
+            self._state_list[idx].steering_angle = math.atan2(
+                delta_orientation * wheelbase_rear_to_cog,
+                (dt * self._state_list[idx].velocity),
+            )
 
         self._state_list[-1].steering_angle = 0.0
-
-
 
     def to_cr_dynamic_obstacle(
         self, vehicle_width: float, vehicle_length: float, vehicle_id: int

@@ -225,8 +225,7 @@ def solve_planning_problem_and_plot_results(
 
     # calculate reconstruted input trajectory from scenario trajectory
     idm_planner.calc_steering_angle_for_scenario_traj(
-        dt=scenario.dt,
-        wheelbase_rear_to_cog=wheelbase_rear
+        dt=scenario.dt, wheelbase_rear_to_cog=wheelbase_rear
     )
     idm_planner.calc_input_trajectory_from_scenario_trajectory()
 
