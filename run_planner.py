@@ -70,7 +70,7 @@ def main(
 
 
     if not idm_planner.is_goal_reached:
-        for replan_cycle_idx in range(6):
+        for replan_cycle_idx in range(12):
             new_pp: PlanningProblem = pp_factory.planning_problem_from_idm_state(
                 idm_state=trajectory_one_cycle.final_state,
                 goal_region=planning_problem.goal,
@@ -105,8 +105,13 @@ def main(
                 idm_planner.prune_scenario_trajectory()
                 break
 
-    # calculate reconstructed input trajectory from scenario trajectory
+    # calculate reconstructed steering angle input trajectory from scenario trajectory
+    idm_planner.calc_steering_angle_for_scenario_traj(
+        dt=scenario.dt,
+        wheelbase_rear_to_cog=2.5
+    )
     idm_planner.calc_input_trajectory_from_scenario_trajectory()
+
 
     if show_plots:
         logging.getLogger("cr_idm").info(f"generating images")
