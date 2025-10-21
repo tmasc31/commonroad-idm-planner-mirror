@@ -1,4 +1,6 @@
 import logging
+from typing import Optional
+
 import numpy as np
 from commonroad.scenario.state import ExtendedPMState
 from dataclasses import dataclass
@@ -13,7 +15,10 @@ class IDMState(ExtendedPMState):
     :param orientation: cartesian orientaiton
     :param acceleration: long. acceleration
     :param time_step: Time step of the state
+    :param steering_angle: steering angle
     """
+
+    steering_angle: Optional[float] = None
 
     def __post_init__(self):
         if (

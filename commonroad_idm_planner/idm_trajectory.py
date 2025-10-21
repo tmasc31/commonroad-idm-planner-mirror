@@ -1,5 +1,6 @@
 # commonroad
 # typing
+import math
 from typing import List
 
 from commonroad.geometry.shape import Rectangle
@@ -17,6 +18,7 @@ from commonroad_idm_planner.util.collision.collision_checks import (
 )
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
 from commonroad_idm_planner.idm_state import IDMState
+from commonroad_idm_planner.util.geometry import wrap_to_pi
 
 
 class IDMTrajectory(Trajectory):
@@ -24,11 +26,14 @@ class IDMTrajectory(Trajectory):
     IDM Trajectory
     """
 
-    def __init__(self, initial_time_step: int, state_list: List[IDMState]) -> None:
+    def __init__(
+        self, initial_time_step: int, state_list: List[IDMState], delta_t: float = 0.1
+    ) -> None:
         """
         IDM Trajectory
         :param initial_time_step: initial state time step
         :param state_list: list of states of initial state
+        :param delta_t: time step size
         """
         super().__init__(initial_time_step, state_list)
 
@@ -40,6 +45,27 @@ class IDMTrajectory(Trajectory):
         states = [s for s in self._state_list if s.time_step > idm_state.time_step]
         for state in states:
             self.state_list.remove(state)
+
+    def calc_steering_angle_from_orientation(
+        self, wheelbase_rear_to_cog: float, dt: float
+    ) -> None:
+        """
+        Updates states in state list by calculating the steering angle as the difference of orientations
+        of to states.
+        :param wheelbase_rear_to_cog: distance of the rear wheelbase to the center of gravity
+        :param delta_t: time between steps
+        """
+        for idx in range(len(self._state_list) - 1):
+            delta_orientation: float = wrap_to_pi(
+                self._state_list[idx + 1].orientation
+                - self._state_list[idx].orientation
+            )
+            self._state_list[idx].steering_angle = math.atan2(
+                delta_orientation * wheelbase_rear_to_cog,
+                (dt * self._state_list[idx].velocity),
+            )
+
+        self._state_list[-1].steering_angle = 0.0
 
     def to_cr_dynamic_obstacle(
         self, vehicle_width: float, vehicle_length: float, vehicle_id: int
