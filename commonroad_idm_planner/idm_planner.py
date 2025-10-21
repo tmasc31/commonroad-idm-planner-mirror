@@ -256,6 +256,22 @@ class IDMPlanner(BasePlanner):
             )
         )
 
+    def calc_steering_angle_for_scenario_traj(
+            self,
+            dt: float,
+            wheelbase_rear_to_cog: float = 2.0
+    ) -> None:
+        """
+        Approximates the steering angle calculation of the states in the scenario state trajectory.
+        Note that a unicycle does not have a steering angle as a concept
+        :param delta_t: time between steps
+        :param wheelbase_rear_to_cog: distance of the rear wheelbase to the center of gravity
+        """
+        self._trajectory_over_scenario.calc_steering_angle_from_orientation(
+            wheelbase_rear_to_cog=wheelbase_rear_to_cog,
+            dt=dt
+        )
+
     def check_collision(self, one_cycle: bool = True) -> CollisionStatus:
         """
         :param one_cycle: if true, trajectory of this planning cycle is checked, else entire scenario trajectory

@@ -37,7 +37,7 @@ def input_from_states(
     return IDMInput(
         acceleration=(next_state.velocity - current_state.velocity) / dt,
         steering_angle_velocity=wrap_to_pi(
-            next_state.orientation - current_state.orientation
+            next_state.steering_angle - current_state.steering_angle
         )
         / dt,
         time_step=current_state.time_step,
@@ -50,7 +50,9 @@ class IDMInputFactory:
     """
 
     def input_from_idm_trajectory(
-        self, idm_trajectory: IDMTrajectory, dt: float
+        self,
+        idm_trajectory: IDMTrajectory,
+        dt: float
     ) -> List[IDMInput]:
         """
         Approximate input sequence of idm trajectory using a double integrator model.

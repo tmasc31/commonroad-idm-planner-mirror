@@ -47,6 +47,7 @@ from typing import Union, Optional, Tuple, List
 def solve_planning_problem_and_get_state_and_input_trajectory(
     scenario: Scenario,
     planning_problem: PlanningProblem,
+    wheelbase_rear: float = 2.0,
     planning_cycle_max: int = 6,
     ignore_static_obstacles: bool = True,
 ) -> Tuple[IDMTrajectory, List[IDMInput]]:
@@ -54,6 +55,7 @@ def solve_planning_problem_and_get_state_and_input_trajectory(
     Solves planning and returns idm state and input trajectories
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
+    :param wheelbase_rear: rear wheelbase to approximate steering angle calculation
     :param planning_cycle_max: max number of planning cycles
     :param ignore_static_obstacles: if True, drives through static obstacles
     :return: IDM Trajectory over scenario and input trajectory over scenario
@@ -63,6 +65,7 @@ def solve_planning_problem_and_get_state_and_input_trajectory(
         planning_problem=planning_problem,
         planning_cycle_max=planning_cycle_max,
         ignore_static_obstacles=ignore_static_obstacles,
+        wheelbase_rear=wheelbase_rear,
         no_plots=True,
         save_path=None,
     )
@@ -75,6 +78,7 @@ def solve_planning_problem_and_get_state_and_input_trajectory(
 def solve_planning_problem_and_get_trajectory(
     scenario: Scenario,
     planning_problem: PlanningProblem,
+    wheelbase_rear: float = 2.0,
     planning_cycle_max: int = 6,
     ignore_static_obstacles: bool = True,
 ) -> IDMTrajectory:
@@ -82,6 +86,7 @@ def solve_planning_problem_and_get_trajectory(
     Solves planning problem and returns idm trajectory
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
+    :param wheelbase_rear: rear wheelbase to approximate steering angle calculation
     :param planning_cycle_max: max number of planning cycles
     :param ignore_static_obstacles: if True, drives through static obstacles
     :return: IDM Trajectory over scenario
@@ -91,6 +96,7 @@ def solve_planning_problem_and_get_trajectory(
         planning_problem=planning_problem,
         planning_cycle_max=planning_cycle_max,
         ignore_static_obstacles=ignore_static_obstacles,
+        wheelbase_rear=wheelbase_rear,
         no_plots=True,
         save_path=None,
     ).trajectory_over_scenario
@@ -100,6 +106,7 @@ def solve_planning_problem(
     scenario: Scenario,
     planning_problem: PlanningProblem,
     planning_cycle_max: int = 10,
+    wheelbase_rear: float = 2.0,
     ignore_static_obstacles: bool = True,
 ) -> IDMPlanner:
     """
@@ -107,6 +114,7 @@ def solve_planning_problem(
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
     :param planning_cycle_max: max number of planning cycles
+    :param wheelbase_rear: rear wheelbase to approximate steering angle calculation
     :param ignore_static_obstacles: if True, drives through static obstacles
     :return: IDM Planner
     """
@@ -115,6 +123,7 @@ def solve_planning_problem(
         planning_problem=planning_problem,
         planning_cycle_max=planning_cycle_max,
         ignore_static_obstacles=ignore_static_obstacles,
+        wheelbase_rear=wheelbase_rear,
         no_plots=True,
         save_path=None,
     )
@@ -124,6 +133,7 @@ def solve_planning_problem_and_plot_results(
     scenario: Scenario,
     planning_problem: PlanningProblem,
     planning_cycle_max: int = 10,
+    wheelbase_rear: float = 2.0,
     ignore_static_obstacles: bool = True,
     save_path: Optional[Union[str, Path]] = None,
     no_plots: bool = False,
@@ -134,6 +144,7 @@ def solve_planning_problem_and_plot_results(
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
     :param planning_cycle_max: max number of planning cycles
+    :param wheelbase_rear: rear wheelbase to approximate steering angle calculation
     :param ignore_static_obstacles: if true, planner drives through static obstacles
     :param save_path: idm_path to save stuff to
     :param no_plots: if True, not plots are created
@@ -213,6 +224,10 @@ def solve_planning_problem_and_plot_results(
         cnt += 1
 
     # calculate reconstruted input trajectory from scenario trajectory
+    idm_planner.calc_steering_angle_for_scenario_traj(
+        dt=scenario.dt,
+        wheelbase_rear_to_cog=wheelbase_rear
+    )
     idm_planner.calc_input_trajectory_from_scenario_trajectory()
 
     if save_path is not None:
