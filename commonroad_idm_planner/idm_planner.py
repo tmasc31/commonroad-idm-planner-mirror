@@ -250,13 +250,13 @@ class IDMPlanner(BasePlanner):
         It is recommended to call this after pruning the scenario trajectory
         The input at index i corresponds to the action that leads from state i to state i+1.
         """
-        self._input_trajectory_scenario = (
+        self._input_trajectory_scenario: List[IDMInput] = (
             self._idm_input_factory.input_from_idm_trajectory(
                 idm_trajectory=self._trajectory_over_scenario, dt=self._step_length
             )
         )
 
-    def calc_steering_angle_for_scenario_traj(
+    def postprocess_trajectory(
         self, dt: float, wheelbase_rear_to_cog: float = 2.0
     ) -> None:
         """
@@ -265,9 +265,10 @@ class IDMPlanner(BasePlanner):
         :param delta_t: time between steps
         :param wheelbase_rear_to_cog: distance of the rear wheelbase to the center of gravity
         """
-        self._trajectory_over_scenario.calc_steering_angle_from_orientation(
+        self._trajectory_over_scenario.calc_steering_angle(
             wheelbase_rear_to_cog=wheelbase_rear_to_cog, dt=dt
         )
+        self._trajectory_over_scenario.calc_yaw_rate(dt=dt)
 
     def check_collision(self, one_cycle: bool = True) -> CollisionStatus:
         """

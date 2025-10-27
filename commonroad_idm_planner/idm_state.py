@@ -16,9 +16,11 @@ class IDMState(ExtendedPMState):
     :param acceleration: long. acceleration
     :param time_step: Time step of the state
     :param steering_angle: steering angle
+    :param yaw_rate: yaw rate
     """
 
     steering_angle: Optional[float] = None
+    yaw_rate: Optional[float] = None
 
     def __post_init__(self):
         if (

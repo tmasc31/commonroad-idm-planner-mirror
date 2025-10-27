@@ -61,7 +61,6 @@ def main(
     if collision_status.collision_detected:
         idm_planner.logger.info(f"{collision_status}")
 
-
     if not idm_planner.is_goal_reached:
         for replan_cycle_idx in range(6):
             new_pp: PlanningProblem = pp_factory.planning_problem_from_idm_state(
@@ -99,12 +98,12 @@ def main(
                 break
 
     # calculate reconstructed input trajectory from scenario trajectory
-    idm_planner.calc_steering_angle_for_scenario_traj(
+    idm_planner.postprocess_trajectory(
         dt=scenario.dt,
         wheelbase_rear_to_cog=2.5
     )
     idm_planner.calc_input_trajectory_from_scenario_trajectory()
-    
+
     if show_plots:
         print(f"generating images")
 
@@ -127,7 +126,6 @@ def main(
             save_path=save_path
         )
 
-
         if save_img and save_gif:
             make_gif(
                 path_to_img_dir=save_path,
@@ -149,6 +147,7 @@ def main(
                 save_img=save_img,
                 save_path=save_path_input
             )
+
 
 if __name__ == "__main__":
 
