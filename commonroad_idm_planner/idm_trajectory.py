@@ -45,20 +45,20 @@ class IDMTrajectory(Trajectory):
         for state in states:
             self.state_list.remove(state)
 
-    def calc_steering_angle(self, wheelbase_rear_to_cog: float, dt: float) -> None:
+    def calc_steering_angle(
+            self,
+            wheelbase: float,
+            dt: float
+    ) -> None:
         """
         Updates states in state list by calculating the steering angle based on an approximation of the kinematic
-        single track model
-        :param wheelbase_rear_to_cog: distance of the rear wheelbase to the center of gravity
+        single track model. Note that the trajectory has to be postprocessed first to calculate the yaw rate.
+        :param wheelbase: distance between front and rear axle
         :param delta_t: time between steps
         """
         for idx in range(len(self._state_list) - 1):
-            delta_orientation: float = (
-                self._state_list[idx + 1].orientation
-                - self._state_list[idx].orientation
-            )
             self._state_list[idx].steering_angle = math.atan2(
-                delta_orientation * wheelbase_rear_to_cog,
+                self._state_list[idx].yaw_rate * wheelbase,
                 (dt * self._state_list[idx].velocity),
             )
 
