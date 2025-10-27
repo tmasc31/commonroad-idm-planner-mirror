@@ -12,13 +12,13 @@ from commonroad_idm_planner.configuration.planner_config import IDMConfig, IDMCo
 # typing
 from typing import Union, List
 
+from commonroad_idm_planner.idm_path import IDMPath, IDMPathFactory
 from commonroad_idm_planner.idm_planner import IDMPlanner
 from commonroad_idm_planner.idm_trajectory import IDMTrajectory
 from commonroad_idm_planner.scenario_verification.scenario_verifier import ScenarioVerifier, ScenarioProblems
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
 from commonroad_idm_planner.util.pp_util import PlanningProblemFactory
 from commonroad_idm_planner.util.visualization.visualize_scenario import visualize_idm_trajectory, make_gif
-from commonroad_idm_planner.util.visualization.visualize_physics import visualize_physics
 
 
 def main(
@@ -69,11 +69,15 @@ def main(
             planning_problem=planning_problem
         )
 
+        idm_path: IDMPath = IDMPathFactory().generate_idm_path_from_cr_route_planner_reference_path(
+            cr_reference_path=reference_path
+        )
+
         idm_planner = IDMPlanner(
             scenario=scenario,
             planning_problem=planning_problem,
             config=config,
-            idm_path=reference_path
+            idm_path=idm_path
         )
 
         trajectory_one_cycle: IDMTrajectory = idm_planner.plan()
@@ -97,9 +101,13 @@ def main(
                 planning_problem=new_pp
             )
 
+            new_idm_path: IDMPath = IDMPathFactory().generate_idm_path_from_cr_route_planner_reference_path(
+                cr_reference_path=new_rp
+            )
+
             trajectory_one_cycle: IDMTrajectory = idm_planner.re_plan(
                 planning_problem=new_pp,
-                idm_path=new_rp
+                idm_path=new_idm_path
             )
 
             collision_status: CollisionStatus = idm_planner.check_collision()
