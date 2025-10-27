@@ -432,7 +432,7 @@ class IDMPlanner(BasePlanner):
                 )
                 v_alpha_dot = (v_alpha_current - v_profile) / step_length
             else:
-                # move along refernce idm_path with idm
+                # move along reference idm_path with idm
                 position: np.ndarray = self._idm_path.interpolate_position_at_arclength(
                     x_alpha_current
                 )
