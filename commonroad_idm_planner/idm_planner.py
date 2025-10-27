@@ -266,11 +266,9 @@ class IDMPlanner(BasePlanner):
         :param wheelbase_rear_to_cog: distance of the rear wheelbase to the center of gravity
         """
         self._trajectory_over_scenario.calc_steering_angle(
-            wheelbase_rear_to_cog=wheelbase_rear_to_cog,
-            dt=dt
+            wheelbase_rear_to_cog=wheelbase_rear_to_cog, dt=dt
         )
         self._trajectory_over_scenario.calc_yaw_rate(dt=dt)
-
 
     def check_collision(self, one_cycle: bool = True) -> CollisionStatus:
         """

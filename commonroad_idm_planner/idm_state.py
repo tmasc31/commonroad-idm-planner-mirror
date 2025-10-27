@@ -18,6 +18,7 @@ class IDMState(ExtendedPMState):
     :param steering_angle: steering angle
     :param yaw_rate: yaw rate
     """
+
     steering_angle: Optional[float] = None
     yaw_rate: Optional[float] = None
 

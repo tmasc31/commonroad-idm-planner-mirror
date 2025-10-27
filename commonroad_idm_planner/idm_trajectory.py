@@ -18,7 +18,6 @@ from commonroad_idm_planner.util.collision.collision_checks import (
 )
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
 from commonroad_idm_planner.idm_state import IDMState
-from commonroad_idm_planner.util.geometry import wrap_to_pi
 
 
 class IDMTrajectory(Trajectory):
@@ -46,11 +45,7 @@ class IDMTrajectory(Trajectory):
         for state in states:
             self.state_list.remove(state)
 
-    def calc_steering_angle(
-        self,
-        wheelbase_rear_to_cog: float,
-        dt: float
-    ) -> None:
+    def calc_steering_angle(self, wheelbase_rear_to_cog: float, dt: float) -> None:
         """
         Updates states in state list by calculating the steering angle based on an approximation of the kinematic
         single track model
@@ -69,10 +64,7 @@ class IDMTrajectory(Trajectory):
 
         self._state_list[-1].steering_angle = 0.0
 
-    def calc_yaw_rate(
-            self,
-            dt: float
-    ) -> None:
+    def calc_yaw_rate(self, dt: float) -> None:
         """
         Updates states in state list by calculating the yaw rate as the difference of orientations
         of to states per time step.
