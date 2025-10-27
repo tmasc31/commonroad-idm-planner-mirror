@@ -21,9 +21,9 @@ from commonroad_idm_planner.util.closest_obstacle import (
     ClosestObstacleInfo,
 )
 from commonroad_idm_planner.util.collision.collision_status import CollisionStatus
+from commonroad_idm_planner.util.geometry import interpolate_1Darray_at_arclength
 from commonroad_idm_planner.util.pp_util import sanity_check_planning_problem
 from commonroad_idm_planner.util.velocity_planning import calc_velocity_profile
-
 
 # typing
 from typing import Union, Any, List, Optional
@@ -421,18 +421,23 @@ class IDMPlanner(BasePlanner):
                     self._idm_path.path_length_per_point[idx_start]
                     + v_profile * step_length
                 )
-                position: np.ndarray = self._idm_path.interpolate_position_from_arclength(x_alpha_current)
-                v_alpha_current = self._velocity_profile[arc_idx_new]
+                position: np.ndarray = self._idm_path.interpolate_position_at_arclength(x_alpha_current)
+
+                v_alpha_current = interpolate_1Darray_at_arclength(
+                    arc=self._idm_path.path_length_per_point,
+                    array=self._velocity_profile,
+                    s=x_alpha_current
+                )
                 v_alpha_dot = (v_alpha_current - v_profile) / step_length
             else:
                 # move along refernce idm_path with idm
-                position: np.ndarray = self._idm_path.interpolate_position_from_arclength(x_alpha_current)
+                position: np.ndarray = self._idm_path.interpolate_position_at_arclength(x_alpha_current)
 
             state = IDMState(
                 position=position,
                 velocity=v_alpha_current,
                 acceleration=v_alpha_dot,
-                orientation=float(self._idm_path.path_orientation[arc_idx_new]),
+                orientation=self._idm_path.interpolate_orientation_at_arclength(x_alpha_current),
                 time_step=self._trajectory_one_planning_cycle.final_state.time_step + 1,
             )
 
@@ -487,22 +492,23 @@ class IDMPlanner(BasePlanner):
                 self._idm_path.path_length_per_point[idx_start]
                 + v_profile * step_length
             )
-            arc_idx_new = np.argmin(
-                np.abs(self._idm_path.path_length_per_point - x_alpha_current)
+            position: np.ndarray = self._idm_path.interpolate_position_at_arclength(x_alpha_current)
+
+            v_alpha_current = interpolate_1Darray_at_arclength(
+                arc=self._idm_path.path_length_per_point,
+                array=self._velocity_profile,
+                s=x_alpha_current
             )
-            v_alpha_current = self._velocity_profile[arc_idx_new]
             v_alpha_dot = (v_alpha_current - v_profile) / step_length
         else:
             # move along refernce idm_path with idm
-            arc_idx_new = np.argmin(
-                np.abs(self._idm_path.path_length_per_point - x_alpha_current)
-            )
+            position: np.ndarray = self._idm_path.interpolate_position_at_arclength(x_alpha_current)
 
         state = IDMState(
-            position=self._idm_path.reference_path[arc_idx_new],
+            position=position,
             velocity=v_alpha_current,
             acceleration=v_alpha_dot,
-            orientation=float(self._idm_path.path_orientation[arc_idx_new]),
+            orientation=self._idm_path.interpolate_orientation_at_arclength(x_alpha_current),
             time_step=self._trajectory_one_planning_cycle.final_state.time_step + 1,
         )
 
