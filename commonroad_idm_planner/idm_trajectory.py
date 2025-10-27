@@ -46,17 +46,19 @@ class IDMTrajectory(Trajectory):
         for state in states:
             self.state_list.remove(state)
 
-    def calc_steering_angle_from_orientation(
-        self, wheelbase_rear_to_cog: float, dt: float
+    def calc_steering_angle(
+        self,
+        wheelbase_rear_to_cog: float,
+        dt: float
     ) -> None:
         """
-        Updates states in state list by calculating the steering angle as the difference of orientations
-        of to states.
+        Updates states in state list by calculating the steering angle based on an approximation of the kinematic
+        single track model
         :param wheelbase_rear_to_cog: distance of the rear wheelbase to the center of gravity
         :param delta_t: time between steps
         """
         for idx in range(len(self._state_list) - 1):
-            delta_orientation: float = wrap_to_pi(
+            delta_orientation: float = (
                 self._state_list[idx + 1].orientation
                 - self._state_list[idx].orientation
             )
@@ -66,6 +68,23 @@ class IDMTrajectory(Trajectory):
             )
 
         self._state_list[-1].steering_angle = 0.0
+
+    def calc_yaw_rate(
+            self,
+            dt: float
+    ) -> None:
+        """
+        Updates states in state list by calculating the yaw rate as the difference of orientations
+        of to states per time step.
+        :param dt: time between steps
+        """
+        for idx in range(len(self._state_list) - 1):
+            self._state_list[idx].yaw_rate = (
+                self._state_list[idx + 1].orientation
+                - self._state_list[idx].orientation
+            ) / dt
+
+        self._state_list[-1].yaw_rate = 0.0
 
     def to_cr_dynamic_obstacle(
         self, vehicle_width: float, vehicle_length: float, vehicle_id: int
