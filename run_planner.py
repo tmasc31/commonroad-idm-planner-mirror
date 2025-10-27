@@ -108,7 +108,7 @@ def main(
     # calculate reconstructed steering angle input trajectory from scenario trajectory
     idm_planner.postprocess_trajectory(
         dt=scenario.dt,
-        wheelbase_rear_to_cog=2.5
+        wheelbase=2.8
     )
     idm_planner.calc_input_trajectory_from_scenario_trajectory()
 
