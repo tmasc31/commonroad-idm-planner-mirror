@@ -67,7 +67,12 @@ def get_closest_obstacle_front_on_idm_path(
         # TODO: consider actual distances, shapes
         for obstacle in relevant_obstacles:
             for idx in range(
-                time_step_start,
+                max(
+                    time_step_start,
+                    obstacle.prediction.initial_time_step
+                    if isinstance(obstacle, DynamicObstacle)
+                    else time_step_start
+                ),
                 min(
                     time_idx,
                     time_step_end,

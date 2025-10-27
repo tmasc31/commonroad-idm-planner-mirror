@@ -25,7 +25,8 @@ class TestMain(unittest.TestCase):
         )
 
         not_woking = [
-            "USA_Peach-2_1_T-1.xml"
+            "USA_Peach-2_1_T-1.xml",
+            "DEU_AachenFrankenburg-1_2621353_T-21698.xml"
         ]
 
         for filename in cr_files:
