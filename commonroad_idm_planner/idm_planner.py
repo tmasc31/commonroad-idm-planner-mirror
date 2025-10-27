@@ -421,23 +421,29 @@ class IDMPlanner(BasePlanner):
                     self._idm_path.path_length_per_point[idx_start]
                     + v_profile * step_length
                 )
-                position: np.ndarray = self._idm_path.interpolate_position_at_arclength(x_alpha_current)
+                position: np.ndarray = self._idm_path.interpolate_position_at_arclength(
+                    x_alpha_current
+                )
 
                 v_alpha_current = interpolate_1Darray_at_arclength(
                     arc=self._idm_path.path_length_per_point,
                     array=self._velocity_profile,
-                    s=x_alpha_current
+                    s=x_alpha_current,
                 )
                 v_alpha_dot = (v_alpha_current - v_profile) / step_length
             else:
                 # move along refernce idm_path with idm
-                position: np.ndarray = self._idm_path.interpolate_position_at_arclength(x_alpha_current)
+                position: np.ndarray = self._idm_path.interpolate_position_at_arclength(
+                    x_alpha_current
+                )
 
             state = IDMState(
                 position=position,
                 velocity=v_alpha_current,
                 acceleration=v_alpha_dot,
-                orientation=self._idm_path.interpolate_orientation_at_arclength(x_alpha_current),
+                orientation=self._idm_path.interpolate_orientation_at_arclength(
+                    x_alpha_current
+                ),
                 time_step=self._trajectory_one_planning_cycle.final_state.time_step + 1,
             )
 
@@ -492,23 +498,29 @@ class IDMPlanner(BasePlanner):
                 self._idm_path.path_length_per_point[idx_start]
                 + v_profile * step_length
             )
-            position: np.ndarray = self._idm_path.interpolate_position_at_arclength(x_alpha_current)
+            position: np.ndarray = self._idm_path.interpolate_position_at_arclength(
+                x_alpha_current
+            )
 
             v_alpha_current = interpolate_1Darray_at_arclength(
                 arc=self._idm_path.path_length_per_point,
                 array=self._velocity_profile,
-                s=x_alpha_current
+                s=x_alpha_current,
             )
             v_alpha_dot = (v_alpha_current - v_profile) / step_length
         else:
             # move along refernce idm_path with idm
-            position: np.ndarray = self._idm_path.interpolate_position_at_arclength(x_alpha_current)
+            position: np.ndarray = self._idm_path.interpolate_position_at_arclength(
+                x_alpha_current
+            )
 
         state = IDMState(
             position=position,
             velocity=v_alpha_current,
             acceleration=v_alpha_dot,
-            orientation=self._idm_path.interpolate_orientation_at_arclength(x_alpha_current),
+            orientation=self._idm_path.interpolate_orientation_at_arclength(
+                x_alpha_current
+            ),
             time_step=self._trajectory_one_planning_cycle.final_state.time_step + 1,
         )
 

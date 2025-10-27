@@ -5,7 +5,6 @@ import numpy as np
 from commonroad.scenario.lanelet import Lanelet, LaneletNetwork
 from commonroad.common.util import Interval
 from commonroad.planning.planning_problem import PlanningProblem
-from shapely.geometry.linestring import LineString
 
 # own code
 from commonroad_idm_planner.util.goal_util import get_goal_idx
@@ -173,4 +172,3 @@ def calc_velocity_profile_to_target_goal(
                 pass
 
     return velocity_profile
-
