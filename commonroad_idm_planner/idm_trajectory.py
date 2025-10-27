@@ -45,11 +45,7 @@ class IDMTrajectory(Trajectory):
         for state in states:
             self.state_list.remove(state)
 
-    def calc_steering_angle(
-            self,
-            wheelbase: float,
-            dt: float
-    ) -> None:
+    def calc_steering_angle(self, wheelbase: float, dt: float) -> None:
         """
         Updates states in state list by calculating the steering angle based on an approximation of the kinematic
         single track model. Note that the trajectory has to be postprocessed first to calculate the yaw rate.
