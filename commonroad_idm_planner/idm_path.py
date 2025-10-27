@@ -1,9 +1,13 @@
 from dataclasses import dataclass
+from typing import Optional
 
 import numpy as np
 
 from commonroad_route_planner.reference_path import ReferencePath
 import commonroad_route_planner.utility.polyline_operations.polyline_operations as pops
+from shapely.geometry.linestring import LineString
+
+from commonroad_idm_planner.util.geometry import interpolate_1Darray_at_arclength
 
 
 @dataclass
@@ -17,6 +21,28 @@ class IDMPath:
     path_length_per_point: np.ndarray
     path_orientation: np.ndarray
     path_curvature: np.ndarray
+    shapely_linestring: Optional[LineString] = None
+
+    def __post_init__(self) -> None:
+        self.shapely_linestring = LineString(self.reference_path)
+
+    def interpolate_position_at_arclength(self, s: float) -> np.ndarray:
+        """
+        Interpolate position from arc length
+        :param s: arc length
+        :return: positional array (2,)
+        """
+        return np.asarray(self.shapely_linestring.interpolate(s).xy).squeeze()
+
+    def interpolate_orientation_at_arclength(self, s: float) -> float:
+        """
+        Interpolate orientation from arc length
+        :param s: arc length
+        """
+        # Interpolate along the line at that distance to get the projected point
+        return interpolate_1Darray_at_arclength(
+            arc=self.path_length_per_point, array=self.path_orientation, s=s
+        )
 
 
 class IDMPathFactory:
