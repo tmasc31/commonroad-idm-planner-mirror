@@ -421,19 +421,15 @@ class IDMPlanner(BasePlanner):
                     self._idm_path.path_length_per_point[idx_start]
                     + v_profile * step_length
                 )
-                arc_idx_new = np.argmin(
-                    np.abs(self._idm_path.path_length_per_point - x_alpha_current)
-                )
+                position: np.ndarray = self._idm_path.interpolate_position_from_arclength(x_alpha_current)
                 v_alpha_current = self._velocity_profile[arc_idx_new]
                 v_alpha_dot = (v_alpha_current - v_profile) / step_length
             else:
                 # move along refernce idm_path with idm
-                arc_idx_new = np.argmin(
-                    np.abs(self._idm_path.path_length_per_point - x_alpha_current)
-                )
+                position: np.ndarray = self._idm_path.interpolate_position_from_arclength(x_alpha_current)
 
             state = IDMState(
-                position=self._idm_path.reference_path[arc_idx_new],
+                position=position,
                 velocity=v_alpha_current,
                 acceleration=v_alpha_dot,
                 orientation=float(self._idm_path.path_orientation[arc_idx_new]),
