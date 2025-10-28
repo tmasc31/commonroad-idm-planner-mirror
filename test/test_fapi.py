@@ -22,7 +22,7 @@ class TestFapi(unittest.TestCase):
 
 
         for filename in cr_files:
-            with self.subTest(msg=f"Testing scenario: {filename} with minmum curvature fapi", filename=filename):
+            with self.subTest(msg=f"Testing scenario: {filename} with fapi", filename=filename):
                 path_file = path_scenarios / filename
                 scenario, planning_problem_set = CommonRoadFileReader(path_file).open()
                 planning_problem: PlanningProblem = list(planning_problem_set.planning_problem_dict.values())[0]
@@ -46,8 +46,8 @@ class TestFapi(unittest.TestCase):
         scenario, planning_problem_set = CommonRoadFileReader(path_scenario).open()
         planning_problem: PlanningProblem = list(planning_problem_set.planning_problem_dict.values())[0]
         idm_planner = solve_planning_problem_and_plot_results(
-            scenario=scenario,
             planning_problem=planning_problem,
+            scenario=scenario,
             no_plots=False,
             save_path=None,
             create_gif=False

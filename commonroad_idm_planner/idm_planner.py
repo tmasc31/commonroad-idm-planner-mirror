@@ -6,7 +6,7 @@ from scipy.spatial.kdtree import KDTree
 
 # commonroad
 from commonroad.planning.planning_problem import PlanningProblem
-from commonroad.scenario.obstacle import DynamicObstacle
+from commonroad.scenario.obstacle import DynamicObstacle, StaticObstacle
 from commonroad.scenario.scenario import Scenario
 
 # own code base
@@ -318,7 +318,9 @@ class IDMPlanner(BasePlanner):
         current_time_step: int = self._trajectory_one_planning_cycle.initial_time_step
 
         # get dynamic obstacle
-        dyn_obs: DynamicObstacle = self._scenario.obstacle_by_id(dyn_obstacle_id)
+        dyn_obs: Union[StaticObstacle, DynamicObstacle] = self._scenario.obstacle_by_id(
+            dyn_obstacle_id
+        )
         do_state = dyn_obs.state_at_time(current_time_step)
 
         if do_state is None:
@@ -374,14 +376,14 @@ class IDMPlanner(BasePlanner):
                 )
             )
 
-            x_alpha_dot = v_alpha
+            x_alpha_dot = max(0.0, v_alpha)
             v_alpha_dot = a * (1 - (v_alpha / v_0) ** delta - (s_star / s_alpha) ** 2)
 
             steps = int(step_length / sampling_time)
 
             for step in range(steps + 1):
                 x_alpha_current = x_alpha_dot * sampling_time + x_last
-                v_alpha_current = v_alpha_dot * sampling_time + v_last
+                v_alpha_current = max(0.0, v_alpha_dot * sampling_time + v_last)
 
                 x_alpha_dot = v_alpha
                 v_alpha_dot = a * (
@@ -427,6 +429,7 @@ class IDMPlanner(BasePlanner):
                     s=x_alpha_current,
                 )
                 v_alpha_dot = (v_alpha_current - v_profile) / step_length
+
             else:
                 # move along reference idm_path with idm
                 position: np.ndarray = self._idm_path.interpolate_position_at_arclength(
@@ -435,7 +438,7 @@ class IDMPlanner(BasePlanner):
 
             state = IDMState(
                 position=position,
-                velocity=v_alpha_current,
+                velocity=max(0.0, v_alpha_current),
                 acceleration=v_alpha_dot,
                 orientation=self._idm_path.interpolate_orientation_at_arclength(
                     x_alpha_current

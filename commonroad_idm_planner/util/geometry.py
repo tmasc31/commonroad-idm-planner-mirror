@@ -17,6 +17,9 @@ def get_idx_before_and_after_arclength(arc: np.ndarray, s: float) -> Tuple[int, 
     :param s: arc length
     :return: Tuple[idx before, idx after]. Idxs may be identical
     """
+    if s < 0:
+        raise ValueError(f"arclength={s} but must be >= 0")
+
     idx_before: int = -np.inf
     idx_after: int = np.inf
     for idx in range(arc.shape[0]):
@@ -39,14 +42,13 @@ def interpolate_1Darray_at_arclength(
     :param s: arc length
     :return: value at arc length
     """
-    interpolated_value: float = None
     idx_before, idx_after = get_idx_before_and_after_arclength(arc=arc, s=s)
     if idx_before == idx_after:
-        interpolated_value = array[idx_before]
+        interpolated_value: float = array[idx_before]
     else:
         delta_val: float = array[idx_after] - array[idx_before]
         delta_s: float = arc[idx_after] - arc[idx_before]
-        interpolated_value = array[idx_before] + (delta_val / delta_s) * (
+        interpolated_value: float = array[idx_before] + (delta_val / delta_s) * (
             s - arc[idx_before]
         )
 

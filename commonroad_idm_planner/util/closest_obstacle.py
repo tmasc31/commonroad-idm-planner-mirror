@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.spatial.kdtree import KDTree
+from scipy.spatial import KDTree
 
 # third party
 from shapely.geometry.linestring import LineString
@@ -67,7 +67,14 @@ def get_closest_obstacle_front_on_idm_path(
         # TODO: consider actual distances, shapes
         for obstacle in relevant_obstacles:
             for idx in range(
-                time_step_start,
+                max(
+                    time_step_start,
+                    (
+                        obstacle.prediction.initial_time_step
+                        if isinstance(obstacle, DynamicObstacle)
+                        else time_step_start
+                    ),
+                ),
                 min(
                     time_idx,
                     time_step_end,

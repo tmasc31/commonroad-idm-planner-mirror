@@ -47,7 +47,7 @@ from typing import Union, Optional, Tuple, List
 def solve_planning_problem_and_get_state_and_input_trajectory(
     scenario: Scenario,
     planning_problem: PlanningProblem,
-    wheelbase_rear: float = 2.0,
+    wheelbase: float = 2.8,
     planning_cycle_max: int = 6,
     ignore_static_obstacles: bool = True,
 ) -> Tuple[IDMTrajectory, List[IDMInput]]:
@@ -55,7 +55,7 @@ def solve_planning_problem_and_get_state_and_input_trajectory(
     Solves planning and returns idm state and input trajectories
     :param scenario: cr scenario
     :param planning_problem: cr planning problem
-    :param wheelbase_rear: rear wheelbase to approximate steering angle calculation
+    :param wheelbase: rear wheelbase to approximate steering angle calculation
     :param planning_cycle_max: max number of planning cycles
     :param ignore_static_obstacles: if True, drives through static obstacles
     :return: IDM Trajectory over scenario and input trajectory over scenario
@@ -65,7 +65,7 @@ def solve_planning_problem_and_get_state_and_input_trajectory(
         planning_problem=planning_problem,
         planning_cycle_max=planning_cycle_max,
         ignore_static_obstacles=ignore_static_obstacles,
-        wheelbase_rear=wheelbase_rear,
+        wheelbase_rear=wheelbase,
         no_plots=True,
         save_path=None,
     )
@@ -78,7 +78,7 @@ def solve_planning_problem_and_get_state_and_input_trajectory(
 def solve_planning_problem_and_get_trajectory(
     scenario: Scenario,
     planning_problem: PlanningProblem,
-    wheelbase_rear: float = 2.0,
+    wheelbase_rear: float = 2.8,
     planning_cycle_max: int = 6,
     ignore_static_obstacles: bool = True,
 ) -> IDMTrajectory:
@@ -106,7 +106,7 @@ def solve_planning_problem(
     scenario: Scenario,
     planning_problem: PlanningProblem,
     planning_cycle_max: int = 10,
-    wheelbase_rear: float = 2.0,
+    wheelbase_rear: float = 2.8,
     ignore_static_obstacles: bool = True,
 ) -> IDMPlanner:
     """
@@ -133,7 +133,7 @@ def solve_planning_problem_and_plot_results(
     scenario: Scenario,
     planning_problem: PlanningProblem,
     planning_cycle_max: int = 10,
-    wheelbase_rear: float = 2.0,
+    wheelbase_rear: float = 2.8,
     ignore_static_obstacles: bool = True,
     save_path: Optional[Union[str, Path]] = None,
     no_plots: bool = False,
