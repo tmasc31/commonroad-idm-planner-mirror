@@ -1,6 +1,6 @@
 [project]
 name = "commonroad-idm-planner"
-version = "0.2.1"
+version = "0.3.0"
 description = "CommonRoad Intelligent Driver Model Planner"
 authors = [{name = "Tobias Mascetta", email =  "<tobias.mascetta@tum.de>"}]
 license = "BSD"

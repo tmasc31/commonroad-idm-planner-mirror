@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.0]
+- Added yaw rate to state
+- Changed steering angle computation to method based on yaw-rate
+- Changed wheelbase rear to entire wheelbase in easy API
+- Bugfix limiting decelerating to velocity of zero but not below
 
 ## [0.2.1]
 - Added steering angle approximation as state based on KST
