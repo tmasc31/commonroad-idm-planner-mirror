@@ -197,7 +197,9 @@ def solve_planning_problem_and_plot_results(
             )
         )
 
-        new_idm_path: IDMPath = IDMPathFactory().generate_idm_path_from_cr_route_planner_reference_path(
+        new_idm_path: (
+            IDMPath
+        ) = IDMPathFactory().generate_idm_path_from_cr_route_planner_reference_path(
             cr_reference_path=new_rp
         )
 

@@ -73,7 +73,7 @@ def get_closest_obstacle_front_on_idm_path(
                         obstacle.prediction.initial_time_step
                         if isinstance(obstacle, DynamicObstacle)
                         else time_step_start
-                    )
+                    ),
                 ),
                 min(
                     time_idx,

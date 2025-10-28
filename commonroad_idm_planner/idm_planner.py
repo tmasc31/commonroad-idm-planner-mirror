@@ -318,7 +318,9 @@ class IDMPlanner(BasePlanner):
         current_time_step: int = self._trajectory_one_planning_cycle.initial_time_step
 
         # get dynamic obstacle
-        dyn_obs: Union[StaticObstacle, DynamicObstacle] = self._scenario.obstacle_by_id(dyn_obstacle_id)
+        dyn_obs: Union[StaticObstacle, DynamicObstacle] = self._scenario.obstacle_by_id(
+            dyn_obstacle_id
+        )
         do_state = dyn_obs.state_at_time(current_time_step)
 
         if do_state is None:
@@ -379,7 +381,6 @@ class IDMPlanner(BasePlanner):
 
             steps = int(step_length / sampling_time)
 
-
             for step in range(steps + 1):
                 x_alpha_current = x_alpha_dot * sampling_time + x_last
                 v_alpha_current = max(0.0, v_alpha_dot * sampling_time + v_last)
@@ -434,7 +435,6 @@ class IDMPlanner(BasePlanner):
                 position: np.ndarray = self._idm_path.interpolate_position_at_arclength(
                     x_alpha_current
                 )
-
 
             state = IDMState(
                 position=position,

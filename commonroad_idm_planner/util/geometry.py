@@ -48,7 +48,7 @@ def interpolate_1Darray_at_arclength(
     else:
         delta_val: float = array[idx_after] - array[idx_before]
         delta_s: float = arc[idx_after] - arc[idx_before]
-        interpolated_value: float  = array[idx_before] + (delta_val / delta_s) * (
+        interpolated_value: float = array[idx_before] + (delta_val / delta_s) * (
             s - arc[idx_before]
         )
 
