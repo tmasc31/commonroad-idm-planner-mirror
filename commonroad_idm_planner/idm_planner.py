@@ -438,7 +438,7 @@ class IDMPlanner(BasePlanner):
 
             state = IDMState(
                 position=position,
-                velocity=max(0, v_alpha_current),
+                velocity=max(0.0, v_alpha_current),
                 acceleration=v_alpha_dot,
                 orientation=self._idm_path.interpolate_orientation_at_arclength(
                     x_alpha_current
