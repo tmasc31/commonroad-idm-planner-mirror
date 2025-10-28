@@ -13,7 +13,7 @@ class TestMain(unittest.TestCase):
         cr_files = os.listdir(path_scenarios)
 
         for filename in cr_files:
-            with self.subTest(msg=f"Testing scenario: {filename} easy api", filename=filename):
+            with self.subTest(msg=f"Repo main testing scenario: {filename}", filename=filename):
                 path_file = path_scenarios / filename
                 main(
                     scenario_path=path_file,
